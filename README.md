@@ -1,48 +1,45 @@
 # St. Sebastian Home — Дом Светог Севастијана
 
-One-page static site: plain HTML/CSS/JS, no build step. Open `index.html` in a browser to preview
-(the map outlines load from the internet, so preview while online).
+Static site: plain HTML/CSS/JS, no build step. Upload the folder contents to the repository
+(Cloudflare Pages / GitHub Pages: no build command, output directory root).
 
 ```
-index.html             The page: header, map, footer. All English and Serbian text is here.
-css/style.css          All styling. Colours, header size and language fade speed at the top (:root).
-js/map.js              The map intro: cities, highway waypoints, timing (T at the top).
-js/lang.js             English / Serbian switch.
-images/title-en.svg    "St. Sebastian Home" — traced from the original title artwork.
-images/title-sr.svg    "Дом Светог Севастијана" — traced from the same artwork.
-images/favicon.svg     Browser tab icon.
+index.html                 Homepage: square images dissolving into one another, caption below
+mission.html, place.html, history.html, project.html, team.html, donate.html
+                           Menu pages (placeholders for now: title + "Text to follow.")
+css/style.css              All styling — colours, spacing, menu, language fade
+js/lang.js                 English / Serbian switch (cross-fade; remembered while browsing)
+js/menu.js                 Menu open/close
+js/home.js                 Homepage image dissolve (same as Milojević + Wilde)
+js/transition.js           Page-to-page fade (same as Milojević + Wilde)
+js/typeset.js              Line breaks: last line ≥ 3 words, no line ending on "of/the/and/и/у…"
+images/title-en.svg, title-sr.svg   Header lettering, traced from the artwork
+images/favicon.svg         Tab icon: the red S of the lettering on the site blue
+images/home/               Homepage images
 ```
 
-## How it behaves
-- Opens in English with a small, muted Serbian flag top right. Clicking it fades all text into
-  Serbian (Cyrillic) and the flag becomes the American one; clicking again goes back.
-  A link to `…/?lang=sr` opens straight in Serbian.
-- Intro (about 4.5 s), in the style of the Dušan Milojević site: Jackson pops up in red, the outline
-  of the American West fades in, and fine dotted lines travel from Phoenix, Las Vegas, Los Angeles,
-  San Francisco and Sacramento along the highways, all arriving in Jackson together. Each city appears
-  as its line sets off. Header and footer fade in at the end. Visitors who turn off animations in their
-  system settings see the finished map straight away.
-- No scrolling; everything fits one screen on phones and desktops.
+## Design rules (same system as Milojević + Wilde)
+- **Spacing:** one unit, `--s3` = the visible gap between the header lettering and the header rule,
+  used between all blocks (header rule → first line, title → text, last block → footer, footer).
+  Text boxes are trimmed to their letters so the gaps match by eye. `--s2` inside blocks, `--s1` small.
+- **No needless scrolling:** pages fill the window exactly; they scroll only when the content needs it.
+- **Line breaks:** a paragraph's last line never has fewer than three words; no line ends on a small
+  word; menu items never break over two lines.
+- **Colours:** soft Byzantine blue `#93AACB`, near-black ink `#141A26`, the lettering's red `#9E3729`
+  (also used for THE PROJECT in the menu).
 
-## Editing
-- **Texts:** `index.html`. Each text has an English (`data-l="en"`) and Serbian (`data-l="sr"`) version.
-- **Header lettering:** the two SVGs in `images/`. Size: `--u` under `.brand` in `css/style.css`.
-- **Routes:** in `js/map.js`, `P` holds the waypoints (longitude, latitude) and `ROUTES` lists the
-  roads from Jackson. To add a city: add its waypoints to `P`, a route to `ROUTES`, its id to `DEST`,
-  and a label (`data-place="…"`) in `index.html`.
-- **Timing:** `T` at the top of `js/map.js`.
+## Languages
+Opens in English. The flag cross-fades every text into Serbian (Cyrillic) and back; nothing moves.
+The choice is kept while browsing this visit, so other pages open in the same language.
+Each text exists twice in the HTML: `<span data-l="en">…</span><span data-l="sr">…</span>`.
 
-## Outside sources (loaded by the visitor's browser, cached after the first visit)
-- Coastline and national borders — Natural Earth via `world-atlas`, public domain.
-- US state lines — US Census via `us-atlas`, public domain.
-Both from the jsDelivr CDN. If they fail to load, the routes and cities still show.
+## Menu
+Menu icon next to the flag. Opening: a soft blur and blue veil wash down over the whole page from the
+top, and the items appear one after another, top to bottom, centred. Closes with the X, Escape, or a
+click outside the items. To add or rename items, edit the menu list (it is the same in every page),
+e.g. with a find-and-replace across the HTML files.
 
-## Putting it online (GitHub + Cloudflare)
-1. Create a new GitHub repository and upload the *contents* of this folder
-   (`index.html` at the top level of the repo, not inside a subfolder).
-2. Cloudflare: **Workers & Pages → Create → Pages → Connect to Git**, pick the repo.
-   Framework preset **None**, build command empty, build output directory `/`.
-3. After the first deploy: **Custom domains → Set up a custom domain**, enter the domain.
-   If the domain's DNS is on Cloudflare, it connects automatically.
-
-Every later push to GitHub goes live by itself within a minute.
+## Adding real content to a page
+Replace the `<p class="sub">…Text to follow…</p>` block in that page with paragraphs, each in both
+languages:
+`<p><span class="bi-block"><span data-l="en">English…</span><span data-l="sr" lang="sr-Cyrl">Српски…</span></span></p>`
