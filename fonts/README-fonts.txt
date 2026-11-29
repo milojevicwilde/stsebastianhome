@@ -1,2 +1,5 @@
-serif-regular.woff, serif-italic.woff: Liberation Serif (metric equivalent of Times New Roman), Latin + Cyrillic subset.
-Licence: SIL Open Font License 1.1 (https://openfontlicense.org).
+lora-regular.woff — Lora, regular weight, subset to Latin and Serbian Cyrillic.
+Used only for the subtitle under the header lettering.
+Copyright 2011 The Lora Project Authors (https://github.com/cyrealtype/Lora-Cyrillic),
+with Reserved Font Name "Lora". Licensed under the SIL Open Font License, Version 1.1
+(https://scripts.sil.org/OFL).

@@ -50,7 +50,7 @@
   }
   window.SSH_TYPESET = apply;      // for text that changes later (slider captions)
   function run () {
-    Array.prototype.forEach.call(document.querySelectorAll('main p, main dd, main figcaption'), apply);
+    Array.prototype.forEach.call(document.querySelectorAll('main p, main dd, main figcaption, main h1, main h2, main h3'), apply);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
 })();

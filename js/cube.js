@@ -8,7 +8,7 @@
   var cv = document.querySelector('canvas.model');
   if (!cv) return;
   var ctx = cv.getContext('2d');
-  var N = 120;                                   // render resolution
+  var N = 56;                                    // render resolution: coarse, so it reads as pixels
   cv.width = N; cv.height = N;
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -31,14 +31,13 @@
   }
   function rotX (a) { var c = Math.cos(a), s = Math.sin(a); return [[1,0,0],[0,c,-s],[0,s,c]]; }
   function rotY (a) { var c = Math.cos(a), s = Math.sin(a); return [[c,0,s],[0,1,0],[-s,0,c]]; }
-  // orbit: turn (yaw) and tilt (pitch); starts at a three-quarter view from above
-  var yaw = .7, pitch = .5;
-  function turn (dp, dy) {
-    pitch = Math.max(-1.45, Math.min(1.45, pitch + dp));
-    yaw += dy;
-    M = mul(rotX(pitch), rotY(yaw));
-  }
-  turn(0, 0);
+  // Rotations are applied about the screen's own axes, like a trackball: the
+  // face under the finger or cursor always moves the way it is dragged.
+  // (x to the right, y downward, z away from the viewer)
+  function turnScreen (ax, ay) { M = mul(rotX(ax), mul(rotY(ay), M)); }
+  // the idle turn goes round the cube's own vertical axis, keeping its tilt
+  function spinOwn (a) { M = mul(M, rotY(a)); }
+  M = mul(rotX(.5), rotY(.7));                     // a three-quarter view from above
 
   // drawn pixel by pixel (no canvas anti-aliasing), so every edge is a
   // clean step of whole pixels
@@ -92,10 +91,11 @@
   });
   cv.addEventListener('pointermove', function (e) {
     if (!drag) return;
-    var k = 3 / cv.getBoundingClientRect().width;  // radians per pixel
+    var k = 3.2 / cv.getBoundingClientRect().width;  // radians per pixel
     var dx = e.clientX - drag[0], dy = e.clientY - drag[1], now = performance.now(), dt = Math.max(1, now - drag[2]);
-    turn(-dy * k, dx * k);
-    vel = [-dy * k / dt, dx * k / dt];
+    // drag right: the front face moves right; drag down: it moves down
+    turnScreen(dy * k, -dx * k);
+    vel = [dy * k / dt, -dx * k / dt];
     drag = [e.clientX, e.clientY, now];
   });
   function release () {
@@ -114,10 +114,10 @@
     var dt = prev ? Math.min(50, now - prev) : 16; prev = now;
     if (!drag) {
       if (Math.abs(vel[0]) + Math.abs(vel[1]) > .00002) {
-        turn(vel[0] * dt, vel[1] * dt);
+        turnScreen(vel[0] * dt, vel[1] * dt);
         vel[0] *= Math.pow(.95, dt / 16); vel[1] *= Math.pow(.95, dt / 16);
       } else if (!touched && !reduce) {
-        turn(0, .00028 * dt);                       // a slow turn until it is touched
+        spinOwn(.00028 * dt);                       // a slow turn until it is touched
       }
     }
     draw();

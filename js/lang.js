@@ -22,6 +22,7 @@
       all[i].setAttribute('aria-hidden', all[i].getAttribute('data-l') === lang ? 'false' : 'true');
     }
     if (store) { try { sessionStorage.setItem(KEY, lang); } catch (e) {} }
+    document.dispatchEvent(new CustomEvent('ssh:lang', { detail: lang }));
   }
 
   document.addEventListener('DOMContentLoaded', function () {
