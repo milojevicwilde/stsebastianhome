@@ -1,4 +1,5 @@
-// Every image on a page (and the project slider) can be looked at closely.
+// Project Information: every image can be looked at closely. (The slider
+// has its own enlarged view, js/lightbox.js, as on Milojević + Wilde.)
 //
 // Desktop (mouse or trackpad): the image stays where it is; when the cursor
 // crosses it, an enlarged view (220%) appears inside its own frame and
@@ -11,15 +12,13 @@
   'use strict';
   var root = document.documentElement;
   var fine = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
-  var ZOOM = 220;   // percent
+  var ZOOM = 200;   // percent
   var lang = function () { return root.classList.contains('lang-sr') ? 'sr' : 'en'; };
 
+  // the pixelated picture, exactly as it is shown (js/pixel.js)
   function currentSrc (frame) {
-    var slider = frame.closest('[data-slider]');
-    if (slider) {
-      var imgs = window.SLIDER_IMAGES || [];
-      return imgs[+(slider.getAttribute('data-index') || 0)] || imgs[0];
-    }
+    var cv = frame.querySelector('canvas');
+    if (cv && cv.width) { if (!frame._px) frame._px = cv.toDataURL('image/png'); return frame._px; }
     var img = frame.querySelector('img');
     return img && img.getAttribute('src');
   }
@@ -42,11 +41,6 @@
     });
     frame.addEventListener('mousemove', move);
     frame.addEventListener('mouseleave', function () { layer.classList.remove('is-on'); });
-    var slider = frame.closest('[data-slider]');
-    if (slider && window.MutationObserver) {
-      new MutationObserver(function () { layer.style.backgroundImage = 'url("' + currentSrc(frame) + '")'; })
-        .observe(slider, { attributes: true, attributeFilter: ['data-index'] });
-    }
   }
 
   // ---------------- touch: enlarge, pan, tap to close ----------------
@@ -95,7 +89,7 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLightbox(); });
 
   function setup () {
-    var frames = document.querySelectorAll('main .frame, main .slider-frame');
+    var frames = document.querySelectorAll('main .pix .frame');
     if (fine) root.classList.add('can-zoom');
     Array.prototype.forEach.call(frames, function (frame) {
       if (fine) { hoverZoom(frame); return; }

@@ -33,8 +33,10 @@
     var SCENE = 7.5, FADE = 1.6;                 // seconds per scene, seconds of dissolve
 
     function size () {
-      var r = box.getBoundingClientRect();
-      var w = Math.max(32, Math.round(r.width / 12)), h = Math.max(18, Math.round(w * r.height / Math.max(1, r.width)));
+      // the same pixel size as every placeholder image (js/pixel.js)
+      var r = box.getBoundingClientRect(), P = window.SSH_P || 12;
+      var w = Math.max(8, Math.ceil(r.width / P)), h = Math.max(8, Math.ceil(r.height / P));
+      cv.style.width = w * P + 'px'; cv.style.height = h * P + 'px';
       if (w === W && h === H) return;
       W = w; H = h;
       cv.width = bufA.width = bufB.width = W; cv.height = bufA.height = bufB.height = H;
@@ -97,6 +99,31 @@
       im.src = u;
     });
   }
+
+
+  // ---------------- the two white lines start on exactly the same edge ----------------
+  // Big bold letters and small regular ones carry different built-in side
+  // spacing, so equal margins do not look equal. Measure where the ink of
+  // each line's first letter starts, in the font actually used, and shift
+  // the big line by the difference.
+  function alignHero () {
+    var t = document.querySelector('.tagline'), s = document.querySelector('.tag-sub');
+    if (!t || !s) return;
+    var lang = root.classList.contains('lang-sr') ? 'sr' : 'en';
+    function inkLeft (el) {
+      var span = el.querySelector('[data-l="' + lang + '"]') || el;
+      var cs = getComputedStyle(el), c = document.createElement('canvas').getContext('2d');
+      c.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+      var ch = (span.textContent || '').trim().charAt(0) || 'W';
+      return -c.measureText(ch).actualBoundingBoxLeft;   // where the ink starts, from the text origin
+    }
+    t.style.marginLeft = '0px';
+    t.style.marginLeft = (inkLeft(s) - inkLeft(t)).toFixed(2) + 'px';
+  }
+  alignHero();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(alignHero);
+  window.addEventListener('resize', alignHero);
+  document.addEventListener('ssh:lang', alignHero);
 
   // ---------------- two screens ----------------
   var idx = 0, busyUntil = 0, DUR = 900;

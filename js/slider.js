@@ -23,7 +23,7 @@
 //   directly on the frame (see lockFrameSize below) — an inline style
 //   always wins over the CSS rule, so the box can no longer drift no
 //   matter what triggers a recalculation.
-document.addEventListener('DOMContentLoaded', function () {
+(function (f) { if (document.readyState !== 'loading') f(); else document.addEventListener('DOMContentLoaded', f); })(function () {
   var root = document.querySelector('[data-slider]');
   if (!root) return;
 

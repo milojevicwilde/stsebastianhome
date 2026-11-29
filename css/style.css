@@ -19,7 +19,7 @@
   src: url('../fonts/lora-regular.woff') format('woff');
   font-weight: 400;
   font-style: normal;
-  font-display: swap;
+  font-display: block;     /* no stand-in font first, so the subtitle never changes size */
 }
 
 :root{
@@ -55,7 +55,9 @@
 }
 
 *, *::before, *::after{ box-sizing: border-box; }
-html{ background: var(--bg); -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
+/* no scrollbar column: every page has the same width, so the header never shifts between pages */
+html{ background: var(--bg); -webkit-text-size-adjust: 100%; scrollbar-width: none; }
+html::-webkit-scrollbar{ display: none; width: 0; height: 0; }
 body{
   margin: 0;
   min-height: 100vh;
@@ -124,7 +126,10 @@ html.page-leaving::after{ opacity: 1; animation: curtain-in .24s cubic-bezier(.4
   column-gap: var(--s3);
   padding: calc(var(--s3) / 2) var(--pad);
   background: var(--paper);
+  transition: background-color .45s ease;
 }
+/* the menu blurs everything behind it, the off-white header included */
+.menu-open .site-header{ background-color: transparent; }
 .hdr-l{ justify-self: start; display: flex; align-items: center; gap: clamp(18px, 2.4vw, 36px); }
 .menu-btn, .explore-top{
   font-size: .92rem;
@@ -155,7 +160,7 @@ html.page-leaving::after{ opacity: 1; animation: curtain-in .24s cubic-bezier(.4
   display: block;
   margin-top: calc(var(--u) * 15);
   font-family: var(--f-sub);
-  font-size: 14px;                  /* fitted by js/brand.js: same size in both languages */
+  font-size: calc(var(--u) * 27.9); /* English fills the width of its lettering; Serbian uses the same size */
   font-weight: 400;
   line-height: 1;
   white-space: nowrap;
@@ -166,6 +171,10 @@ html.page-leaving::after{ opacity: 1; animation: curtain-in .24s cubic-bezier(.4
 .lang-en .flag-us, .lang-sr .flag-rs{ opacity: 0; pointer-events: none; }
 .lang-btn:hover .flag{ transform: translateY(-1px); }
 .menu-open .brand{ opacity: .2; filter: blur(3px); }
+/* language switch: the two letterings cross-fade in place, opacity only —
+   a blur would shift them by a fraction of a pixel */
+.brand.bi > [data-l]{ transition: opacity var(--lang-speed) cubic-bezier(.4,0,.2,1); transform: translateZ(0); backface-visibility: hidden; }
+.lang-en .brand.bi > [data-l="sr"], .lang-sr .brand.bi > [data-l="en"]{ filter: none; }
 
 /* ==========================================================================
    MENU — a soft blur and veil wash down over the page; items appear one
@@ -219,7 +228,6 @@ html.page-leaving::after{ opacity: 1; animation: curtain-in .24s cubic-bezier(.4
 }
 .menu-nav a .bi{ justify-items: center; transition: opacity .2s ease; }
 .menu-nav a:hover .bi, .menu-nav a:focus-visible .bi{ opacity: .6; }
-.menu-nav a.current .bi > [data-l]{ text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
 .menu-nav .is-red{ color: var(--red); }
 .menu-nav .gap{ height: clamp(28px, 6vh, 64px); }
 .menu-open .menu-nav a{ opacity: 1; filter: blur(0); transform: none; transition: opacity .5s ease, filter .5s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
@@ -264,8 +272,9 @@ html.page-leaving::after{ opacity: 1; animation: curtain-in .24s cubic-bezier(.4
 
 /* images: crisp pixels, a frame that clips the hover zoom, one caption line */
 .pix{ margin: 0; min-width: 0; }
-.frame{ position: relative; display: block; overflow: hidden; background: rgba(28,27,24,.06); }
-.frame img{ width: 100%; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; -ms-interpolation-mode: nearest-neighbor; }
+.frame{ position: relative; display: block; overflow: hidden; aspect-ratio: var(--ar, 1.5); background: rgba(28,27,24,.08); }
+.frame img{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }   /* only the source: the pixelated canvas is what you see */
+.frame canvas{ position: absolute; left: 0; top: 0; display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
 .cap{
   height: .66rem;
   margin-top: var(--cap-gap);
@@ -398,7 +407,8 @@ html.page-leaving::after{ opacity: 1; animation: curtain-in .24s cubic-bezier(.4
    ========================================================================== */
 .site-footer{
   flex: none;
-  padding: var(--s3) var(--pad);
+  padding: calc(var(--s3) / 2) var(--pad);
+  background: var(--paper);
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -411,6 +421,7 @@ html.page-leaving::after{ opacity: 1; animation: curtain-in .24s cubic-bezier(.4
   color: var(--ink-soft);
 }
 .site-footer .f-right{ justify-items: end; }
+.page-main{ padding-bottom: var(--sec); }
 
 /* ==========================================================================
    TOUCH: tap an image to enlarge it, move around in it, tap to close
@@ -448,7 +459,6 @@ html.lb-open, html.lb-open body{ overflow: hidden; }
    HOMEPAGE — two screens below the fixed header
    ========================================================================== */
 html.is-home, html.is-home body{ height: 100%; overflow: hidden; overscroll-behavior: none; }
-html.is-home{ scrollbar-gutter: auto; }
 .is-home .site-header{ position: fixed; left: 0; right: 0; }
 .pages{ position: fixed; left: 0; right: 0; bottom: 0; top: var(--hh, 96px); transition: transform .9s cubic-bezier(.65,0,.25,1); will-change: transform; }
 .page{ position: absolute; left: 0; right: 0; height: 100%; display: flex; flex-direction: column; }
@@ -549,6 +559,9 @@ html.is-home{ scrollbar-gutter: auto; }
   .menu, .menu-open .menu, .menu-nav a, .menu-open .menu-nav a{ transition: opacity .2s ease, visibility 0s linear 0s !important; transition-delay: 0s !important; }
 }
 
+/* lead without facts (every page except Project Information) */
+.detail.no-facts .detail-side{ margin-bottom: 0; }
+
 /* ==========================================================================
    PROJECT SLIDER (from Milojević + Wilde), with the caption in its row
    ========================================================================== */
@@ -639,6 +652,132 @@ html.is-home{ scrollbar-gutter: auto; }
   flex: none;
 }
 
+/* ==========================================================================
+   ENLARGED IMAGE — click a project image to grow it into the screen
+   ----------------------------------------------------------------------
+   The overlay is transparent: the page behind it dims to 30% (see the
+   fade-behind rules near the top) and the image grows out of its own frame
+   on top of it. Geometry is computed in js/lightbox.js and written as inline
+   styles on .lightbox-stage, which is also what the grow/shrink and the
+   slide-between-images animations act on.
 
+   .lightbox-stage is the image's frame — it clips. .lightbox-img fills it,
+   and on desktop scales up inside it on hover so the image can be explored
+   at 150% without the frame itself changing size.
+
+   Desktop: contained within the viewport with breathing room; hover to
+   magnify and explore; arrows to move through the set; click to close.
+   Touch: fills the screen edge to edge, dragged with a finger, tap to close.
+   ========================================================================== */
+.lightbox{
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  overflow: hidden;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  /* a fine X — the counterpart to the plus used to open it */
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M9 9l10 10M19 9L9 19' stroke='%23000' stroke-opacity='.4' stroke-width='3.5'/%3E%3Cpath d='M9 9l10 10M19 9L9 19' stroke='%23fff' stroke-width='1.3'/%3E%3C/g%3E%3C/svg%3E") 14 14, pointer;
+  transition: opacity var(--dur) var(--ease), visibility 0s linear var(--dur);
+}
+/* Asymmetric on purpose: the overlay appears almost immediately so the image
+   is solid while it grows, but on the way out it fades over the full duration
+   so the shrinking image dissolves rather than snapping back to the crop of
+   the thumbnail underneath it. */
+body.lightbox-open .lightbox{
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity .18s var(--ease), visibility 0s linear 0s;
+}
+
+.lightbox-stage{
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: hidden;      /* clips the image when it magnifies on hover */
+  /* Same hairline as the unenlarged frame, so the image keeps its outline
+     when it grows. Not on touch, where the image runs past every edge of
+     the screen and a border would simply sit off-screen. */
+  border: 1px solid var(--line);
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.lightbox-stage.is-hidden{ display: none; }
+.lightbox.is-touch .lightbox-stage{ border: none; }
+
+.lightbox-img{
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: 50% 50%;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  will-change: transform;
+}
+/* Magnify-and-explore. The translate is computed from the cursor position in
+   js/lightbox.js; the short transition lets the image chase the cursor
+   smoothly instead of snapping to every mousemove. */
+.lightbox-stage.is-zoomed .lightbox-img{
+  transition: transform .22s cubic-bezier(.22,1,.36,1);
+}
+.lightbox-stage.is-resetting .lightbox-img{
+  transition: transform var(--dur) var(--ease);
+}
+
+/* Arrows sit over the left and right edges of the image, positioned to match
+   the stage by JS. The zones don't take pointer events so the hover-magnify
+   keeps working underneath them. */
+.lightbox-arrow{
+  position: absolute;
+  z-index: 3;
+  width: 34px;
+  height: 44px;   /* keep in sync with ARROW_W / ARROW_H in js/lightbox.js */
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--ink-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s ease, color .2s ease, transform .25s var(--ease);
+}
+.lightbox-arrow svg{ width: 17px; height: 17px; }
+.lightbox-arrow:hover{ color: var(--ink); }
+.lightbox-arrow.prev:hover{ transform: translateX(-3px); }
+.lightbox-arrow.next:hover{ transform: translateX(3px); }
+.lightbox.show-arrows .lightbox-arrow{ opacity: 1; pointer-events: auto; }
+.lightbox.is-single .lightbox-arrow{ display: none; }
+
+/* On touch the image is dragged directly, so the browser must not claim the
+   gesture for panning/zooming the page underneath. The enlarged image fills
+   the screen here, so there is no space beside it — the arrows are pinned
+   over the image at the screen edges instead, and given a soft dark halo
+   (the same trick as the plus/minus cursors) so they stay readable on top of
+   any photograph. They are always visible, since touch has no hover. */
+.lightbox.is-touch{ touch-action: none; cursor: default; }
+.lightbox.is-touch .lightbox-arrow{
+  opacity: 1;
+  pointer-events: auto;
+  color: #fff;
+  filter: drop-shadow(0 0 2px rgba(0,0,0,.55)) drop-shadow(0 1px 4px rgba(0,0,0,.35));
+}
+
+@media (prefers-reduced-motion: reduce){
+  .lightbox{ transition: opacity .01s linear, visibility 0s linear 0s; }
+}
+
+
+body.lightbox-open{ overflow: hidden; }
+main, .site-footer{ transition: opacity var(--dur) var(--ease); }
+body.lightbox-open main, body.lightbox-open .site-footer{ opacity: 0; }
+.lightbox-img{ image-rendering: pixelated; image-rendering: crisp-edges; }
+:root{ --arrow-w: 34px; --bg-menu: var(--bg); }
 .slider-meta{ position: relative; }
 .slider-meta .cap{ position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; }

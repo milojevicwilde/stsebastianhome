@@ -25,7 +25,7 @@
 // footprint, and only the transform is animated away — so the image appears to
 // expand out of the frame it came from.
 (function () {
-  document.addEventListener('DOMContentLoaded', function () {
+  (function (f) { if (document.readyState !== 'loading') f(); else document.addEventListener('DOMContentLoaded', f); })(function () {
     var slider = document.querySelector('[data-slider]');
     if (!slider) return;
 
@@ -155,8 +155,8 @@
         // Contain, with breathing room on every side. The header stays at
         // full strength while an image is enlarged, so the image is fitted
         // into the space below it rather than slicing across the wordmark.
-        var headerEl = document.querySelector('.controls');
-        var headerH = headerEl ? headerEl.getBoundingClientRect().bottom : 0;
+        var headerEl = document.querySelector('.site-header');
+        var headerH = headerEl ? headerEl.getBoundingClientRect().height : 0;
         var pad = clamp(Math.round(vh * 0.05), 24, 64);
         var availTop = headerH + pad;
         var availH = vh - availTop - pad;

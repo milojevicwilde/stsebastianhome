@@ -8,8 +8,17 @@
   var cv = document.querySelector('canvas.model');
   if (!cv) return;
   var ctx = cv.getContext('2d');
-  var N = 56;                                    // render resolution: coarse, so it reads as pixels
-  cv.width = N; cv.height = N;
+  // one cube pixel = the same pixel size as the images (js/pixel.js)
+  var N = 56, wrap = cv.parentNode;
+  function fit () {
+    var P = window.SSH_P || 12;
+    wrap.style.width = ''; 
+    var w = wrap.getBoundingClientRect().width || 560;
+    N = Math.max(24, Math.floor(w / P));
+    wrap.style.width = N * P + 'px';
+    cv.width = N; cv.height = N;
+    img = ctx.createImageData(N, N); buf = img.data;
+  }
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var V = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
@@ -42,7 +51,9 @@
   // drawn pixel by pixel (no canvas anti-aliasing), so every edge is a
   // clean step of whole pixels
   var LIGHT = [-.45, -.6, -.66], CAM = 5.2;
-  var img = ctx.createImageData(N, N), buf = img.data;
+  var img, buf;
+  fit();
+  window.addEventListener('resize', function () { fit(); draw(); });
   function view (v) {
     return [M[0][0]*v[0] + M[0][1]*v[1] + M[0][2]*v[2], M[1][0]*v[0] + M[1][1]*v[1] + M[1][2]*v[2], M[2][0]*v[0] + M[2][1]*v[1] + M[2][2]*v[2]];
   }

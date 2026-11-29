@@ -7,8 +7,9 @@ connected to Cloudflare. No build step.
 - index.html — two screens: the moving picture with "Website in Development",
   then the cube (drag it to turn it)
 - mission.html — Our Mission
-- place.html — About the Place and People (Jackson, Amador County, the Serbian
-  community, St. Sava Church, the Argonaut Mine, John C. Begovich, Christmas)
+- place.html — Place and People (Jackson, Amador County, the old country,
+  St. Sava Church, relics and treasures, the Argonaut Mine, Serbian Americans,
+  Christmas, the community today)
 - dabovich.html — St. Sebastian Dabovich
 - project.html — Project Information
 - team.html — Our Team
@@ -21,19 +22,22 @@ English and Serbian (Cyrillic) on every page; the flag top right switches.
 - Type: Helvetica Neue throughout. In the header, the lettering is traced
   from the artwork (images/title-en.svg, title-sr.svg) and the subtitle is
   set in Lora (fonts/lora-regular.woff), which has both Latin and Cyrillic.
-- Header: off-white bar, no rule. INFORMATION and a red pulsing EXPLORE on the
-  left (EXPLORE opens the second homepage screen), lettering centred, flag right.
+- Header and footer: off-white bars, no rules. INFORMATION left (on Project
+  Information also a red pulsing EXPLORE, which opens the second homepage
+  screen), lettering centred, flag right. Serbian text is ijekavian.
 - Pages follow the Milojević + Wilde project page: image left, label, title,
   text and facts right; then sections on the same two columns, divided by
   hairlines. Team and Donate follow the Milojević + Wilde about and contact pages.
-- Placeholder images (images/pixel/) are small fragments of the project
-  renderings and plans, pixelated so they are not recognisable. Every caption
-  reads "Placeholder image".
-- Images zoom inside their frame when the cursor crosses them; on phones and
-  tablets, tap to enlarge, move around, tap to close.
+- Placeholder images (images/src/) are pixelated in the browser by
+  js/pixel.js, all at one pixel size, the same as the homepage film and the
+  cube. Homepage and Project Information use the renderings and plans; the
+  other pages use photographs of Jackson. Every caption reads "Placeholder image".
+- Only on Project Information: images zoom inside their frame under the
+  cursor (tap to enlarge on phones); the slider opens the Milojević + Wilde
+  enlarged view (js/lightbox.js), where the image can then be zoomed.
 - The homepage film (js/home.js) draws the renderings in images/video/ as a
   dark, shifting pixel picture that changes scene every few seconds.
 
 ## Files
-css/style.css · js/ (typeset, transition, lang, brand, menu, home, cube,
-slider, zoom, lead) · fonts/ · images/
+css/style.css · js/ (typeset, transition, lang, menu, pixel, home, cube,
+slider, lightbox, zoom, lead) · fonts/ · images/
