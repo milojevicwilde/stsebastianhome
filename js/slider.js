@@ -187,7 +187,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (window.SSH_TYPESET) window.SSH_TYPESET(capEl);
     }
     if (layerA) layerA.alt = alts[i] || '';
-    // Published on the slider element so js/lightbox.js always enlarges
+    // Published on the slider element so js/zoom.js always magnifies
     // whichever image is currently on screen.
     root.setAttribute('data-index', i);
   }
@@ -308,10 +308,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   updateMeta(0);
 
-  // Small public surface for js/lightbox.js: it needs to know which image is
-  // currently showing (so it enlarges that one, not the first), and needs to
-  // push the index back when the user moves through the set while enlarged,
-  // so closing returns to the image they were last looking at.
+  // Small public surface: which image is showing, and a way to move to one.
   window.MW_SLIDER = {
     total: total,
     images: images,
