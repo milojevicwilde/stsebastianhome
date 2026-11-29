@@ -19,7 +19,7 @@
     if ('CSSViewTransitionRule' in window) d.className += ' vt';
   })(document.documentElement);
 </script>
-<link rel="stylesheet" href="css/style.css?v=1">
+<link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body>
 
@@ -52,12 +52,9 @@
 
 <main class="home-main">
   <section class="home-hero">
-    <div class="home-square" data-home-fade>
-      <img class="home-img" src="images/home/exterior.jpg" alt="St. Sebastian Home — exterior">
-      <img class="home-img" src="images/home/hillside.jpg" alt="St. Sebastian Home — the building on its hillside site">
-      <img class="home-img" src="images/home/library.jpg" alt="St. Sebastian Home — library">
-      <img class="home-img" src="images/home/interior.jpg" alt="St. Sebastian Home — interior facing the park">
-      <p class="home-caption"><span class="bi"><span data-l="en">Beside St. Sava Church, Jackson</span><span data-l="sr" lang="sr-Cyrl">Поред цркве Светог Саве у Џексону</span></span></p>
+    <div class="globe-wrap" aria-label="Globe showing Jackson, California">
+      <canvas></canvas>
+      <span class="globe-label"><span class="bi"><span data-l="en">Jackson, California</span><span data-l="sr" lang="sr-Cyrl">Џексон, Калифорнија</span></span></span>
     </div>
   </section>
 </main>
@@ -67,10 +64,12 @@
   <span class="bi f-right"><span data-l="en">© 2026 St. Sebastian Home</span><span data-l="sr" lang="sr-Cyrl">© 2026 Дом Светог Севастијана</span></span>
 </footer>
 
-<script src="js/typeset.js?v=1"></script>
+<script src="js/typeset.js?v=3"></script>
 <script src="js/transition.js?v=1"></script>
 <script src="js/lang.js?v=1"></script>
 <script src="js/menu.js?v=1"></script>
-<script src="js/home.js?v=1"></script>
+<script src="js/vendor/d3-array.min.js"></script>
+<script src="js/vendor/d3-geo.min.js"></script>
+<script src="js/globe.js?v=2"></script>
 </body>
 </html>

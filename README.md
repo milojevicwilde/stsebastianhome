@@ -4,18 +4,18 @@ Static site: plain HTML/CSS/JS, no build step. Upload the folder contents to the
 (Cloudflare Pages / GitHub Pages: no build command, output directory root).
 
 ```
-index.html                 Homepage: square images dissolving into one another, caption below
+index.html                 Homepage: a globe to turn by dragging; click the red dot for Jackson
 mission.html, place.html, history.html, project.html, team.html, donate.html
-                           Menu pages (placeholders for now: title + "Text to follow.")
+                           Content pages (English + Serbian), each with a pixelated image placeholder
 css/style.css              All styling — colours, spacing, menu, language fade
 js/lang.js                 English / Serbian switch (cross-fade; remembered while browsing)
 js/menu.js                 Menu open/close
-js/home.js                 Homepage image dissolve (same as Milojević + Wilde)
+js/globe.js                Homepage globe (d3-geo in js/vendor; coastlines from the jsDelivr CDN)
 js/transition.js           Page-to-page fade (same as Milojević + Wilde)
 js/typeset.js              Line breaks: last line ≥ 3 words, no line ending on "of/the/and/и/у…"
 images/title-en.svg, title-sr.svg   Header lettering, traced from the artwork
 images/favicon.svg         Tab icon: the red S of the lettering on the site blue
-images/home/               Homepage images
+images/pixel/              32×24 pixelated placeholders — replace with real images (same names, any size)
 ```
 
 ## Design rules (same system as Milojević + Wilde)
@@ -25,7 +25,7 @@ images/home/               Homepage images
 - **No needless scrolling:** pages fill the window exactly; they scroll only when the content needs it.
 - **Line breaks:** a paragraph's last line never has fewer than three words; no line ends on a small
   word; menu items never break over two lines.
-- **Colours:** soft Byzantine blue `#93AACB`, near-black ink `#141A26`, the lettering's red `#9E3729`
+- **Colours:** bright, saturated blue `#4A8CF2`, near-black ink `#141A26`, the lettering's red `#9E3729`
   (also used for THE PROJECT in the menu).
 
 ## Languages
@@ -39,7 +39,10 @@ top, and the items appear one after another, top to bottom, centred. Closes with
 click outside the items. To add or rename items, edit the menu list (it is the same in every page),
 e.g. with a find-and-replace across the HTML files.
 
-## Adding real content to a page
-Replace the `<p class="sub">…Text to follow…</p>` block in that page with paragraphs, each in both
-languages:
+## Replacing a placeholder image
+Put the real image in `images/`, change the `src` of the `<img>` in that page's `<figure class="pix">`,
+and remove `image-rendering: pixelated` from `.pix img` in `css/style.css` once all are real.
+
+## Editing text
+Each paragraph exists in both languages:
 `<p><span class="bi-block"><span data-l="en">English…</span><span data-l="sr" lang="sr-Cyrl">Српски…</span></span></p>`

@@ -6,18 +6,19 @@
      their letters so the gaps match by eye;
    - one style for running text; no scrolling unless the content needs it;
    - page-to-page dissolve; homepage images dissolving into one another.
-   Colours: a soft Byzantine blue, near-black ink, the red of the lettering.
+   Colours: a bright, saturated blue, near-black ink, the red of the lettering.
    Type: header lettering traced from the artwork (images/title-*.svg);
    everything else Helvetica Neue.
    ========================================================================== */
 
 :root{
-  --bg:        #93AACB;   /* soft Byzantine blue */
-  --ink:       #141A26;   /* near-black, a touch of blue */
-  --ink-soft:  #3E4B62;
-  --line:      #7F93B1;   /* hairline: ink at ~16% over the blue */
+  --bg:        #4A8CF2;   /* bright, saturated blue */
+  --ink:       #0E1424;   /* near-black, a touch of blue */
+  --ink-soft:  #16233F;   /* secondary text: still dark enough on the blue */
+  --line:      rgba(14, 20, 36, .26);   /* hairline */
   --red:       #9E3729;   /* the red of the lettering */
-  --veil:      rgba(147, 170, 203, .72);   /* menu: blue veil over the blur */
+  --veil:      rgba(74, 140, 242, .72); /* menu: blue veil over the blur */
+  --globe-ink: 14, 20, 36;
 
   --f-body: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 
@@ -74,7 +75,7 @@ button{ font: inherit; color: inherit; background: none; border: 0; padding: 0; 
 :focus-visible{ outline: 1.5px solid var(--ink); outline-offset: 4px; }
 
 /* text boxes trimmed to the letters (cap top to baseline) */
-.page-title .bi > [data-l], .page-head .sub [data-l], .home-caption .bi > [data-l], .site-footer .bi > span{
+.page-title .bi > [data-l], .text p [data-l], .text h2 .bi > [data-l], .pix figcaption [data-l], .site-footer .bi > span{
   text-box: trim-both cap alphabetic;
 }
 
@@ -119,14 +120,22 @@ html.page-leaving::after{ opacity: 1; animation: curtain-in .24s cubic-bezier(.4
   filter: blur(2px);
   pointer-events: none;
 }
-/* block-level two-language text (paragraphs) */
-.bi-block{ display: grid; }
+/* block-level two-language text (paragraphs, captions, rows): the hidden
+   language takes no space, so English and Serbian each set their own
+   length; switching cross-fades the two in the same spot */
+.bi-block{ display: block; position: relative; }
 .bi-block > [data-l]{
-  grid-area: 1 / 1;
+  display: block;
   transition: opacity var(--lang-speed) cubic-bezier(.4,0,.2,1), filter var(--lang-speed) cubic-bezier(.4,0,.2,1);
 }
 .lang-en .bi-block > [data-l="sr"],
-.lang-sr .bi-block > [data-l="en"]{ opacity: 0; filter: blur(2px); pointer-events: none; }
+.lang-sr .bi-block > [data-l="en"]{
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  opacity: 0;
+  filter: blur(2px);
+  pointer-events: none;
+}
 
 /* ==========================================================================
    HEADER
@@ -290,10 +299,9 @@ html.page-leaving::after{ opacity: 1; animation: curtain-in .24s cubic-bezier(.4
 }
 
 /* ==========================================================================
-   HOMEPAGE — square images dissolving into one another, caption below
-   (same as Milojević + Wilde)
+   HOMEPAGE — a globe to turn; one dot for Jackson
    ========================================================================== */
-.home-main{ position: relative; min-height: 340px; }
+.home-main{ position: relative; min-height: 320px; }
 .home-hero{
   position: absolute;
   inset: 0;
@@ -302,55 +310,49 @@ html.page-leaving::after{ opacity: 1; animation: curtain-in .24s cubic-bezier(.4
   align-items: center;
   justify-content: center;
 }
-.home-square{
-  --cap: calc(var(--s2) + 1.2 * .78rem);
+.globe-wrap{
   position: relative;
-  width: min(100cqw - 2 * var(--pad), 100cqh - 2 * var(--s3) - var(--cap));
+  width: min(100cqw - 2 * var(--pad), 100cqh - 2 * var(--s3));
   aspect-ratio: 1 / 1;
-  margin-bottom: var(--cap);
-}
-.home-img{
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
   opacity: 0;
-  z-index: 1;
-  transition: opacity 1.8s cubic-bezier(.45,0,.25,1);
+  transition: opacity 1.6s cubic-bezier(.45,0,.25,1);
   -webkit-user-select: none;
   user-select: none;
-  outline: 1px solid rgba(20, 26, 38, .14);
-  outline-offset: -1px;
 }
-.home-img.is-on{ opacity: 1; }
-.home-caption{
+.globe-wrap.is-on{ opacity: 1; }
+.globe-wrap canvas{
+  display: block;
+  touch-action: none;           /* dragging turns the globe, never scrolls */
+  cursor: grab;
+  border-radius: 50%;
+}
+.globe-wrap.is-dragging canvas{ cursor: grabbing; }
+.globe-label{
   position: absolute;
-  left: 50%;
-  top: 100%;
-  transform: translateX(-50%);
-  margin: var(--s2) 0 0;
+  left: 0; top: 0;
   font-size: .78rem;
-  font-weight: 400;
   line-height: 1.2;
   text-transform: uppercase;
   letter-spacing: .14em;
-  color: var(--ink-soft);
   white-space: nowrap;
-  text-align: center;
+  color: var(--ink);
+  pointer-events: none;
   opacity: 0;
-  transition: opacity 1.4s cubic-bezier(.45,0,.25,1);
+  filter: blur(3px);
+  transition: opacity .45s ease, filter .45s ease;
 }
-.home-caption .bi{ justify-items: center; }
-.home-caption.is-on{ opacity: 1; }
+.globe-label.is-shown{ opacity: 1; filter: blur(0); }
+.globe-label.is-hidden{ opacity: 0 !important; transition-duration: .15s; }
 
 /* ==========================================================================
-   INNER PAGES (placeholders for now)
+   CONTENT PAGES
+   Title, then image and text side by side (stacked on phones). Images are
+   pixelated placeholders for now.
    ========================================================================== */
 .container{ width: 100%; padding-inline: var(--pad); }
-.page-head{ padding: var(--s3) 0; }
+.page-head{ padding: var(--s3) 0 0; }
 .page-title{
-  margin: 0 0 var(--s3);
+  margin: 0;
   font-size: clamp(1rem, .4vw + .85rem, 1.25rem);
   font-weight: 400;
   line-height: 1.3;
@@ -358,12 +360,66 @@ html.page-leaving::after{ opacity: 1; animation: curtain-in .24s cubic-bezier(.4
   letter-spacing: .14em;
 }
 .page-title.is-red{ color: var(--red); }
-.page-title > .bi{ display: grid; }   /* block-level, so no extra line height around it */
-.page-head .sub{
+.page-title > .bi{ display: grid; }
+
+.page-body{
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s3);
+  align-items: start;
+  padding: var(--s3) 0;
+}
+.pix{ margin: 0; }
+.pix img{
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+.pix figcaption{
+  margin-top: var(--s2);
+  font-size: .78rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+.text{ max-width: 38em; }
+.text p{
   margin: 0;
   font-size: var(--fs-text);
   line-height: var(--lh-text);
-  color: var(--ink-soft);
+}
+.text p + p{ margin-top: var(--s2); }
+.text p + .rows{ margin-top: var(--s3); }
+.text h2{
+  margin: var(--s3) 0 var(--s2);
+  font-size: .78rem;
+  font-weight: 400;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+}
+.text h2 > .bi{ display: grid; }
+.text a{ text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+
+/* timeline and team: rows with hairlines */
+.rows{ margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.rows > div{
+  display: grid;
+  grid-template-columns: 11em minmax(0, 1fr);
+  gap: var(--s2);
+  padding: var(--s2) 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-text);
+  line-height: 1.5;
+}
+.rows dt{ margin: 0; font-size: .78rem; line-height: 1.9; text-transform: uppercase; letter-spacing: .1em; }
+.rows dd{ margin: 0; }
+.rows.team > div{ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+
+@media (max-width: 760px){
+  .page-body{ grid-template-columns: 1fr; }
+  .rows > div, .rows.team > div{ grid-template-columns: 1fr; gap: var(--s1); }
 }
 
 /* ==========================================================================

@@ -44,7 +44,7 @@
     }
   }
   function run () {
-    var els = document.querySelectorAll('main p');
+    var els = document.querySelectorAll('main p, main dd, main figcaption');
     Array.prototype.forEach.call(els, function (p) {
       var parts = p.querySelectorAll('[data-l]');
       var targets = parts.length ? Array.prototype.slice.call(parts) : [p];
