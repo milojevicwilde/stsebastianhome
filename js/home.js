@@ -1,92 +1,109 @@
-// Homepage (same as Milojević + Wilde) — square images that dissolve into one another.
-//
-// - The opening image rotates from visit to visit, so every image gets to
-//   open the page in turn.
-// - On arrival the first image fades in out of the background.
-// - Every image then stays fully visible for exactly the same time (HOLD),
-//   and the next one dissolves in directly on top of it. The outgoing image
-//   is always put underneath before the dissolve starts and stays solid
-//   until the new one is fully in, so every change is a true fade — never a
-//   cut, and never a dip to the background in between.
-// - The caption under the square fades in once and then stays.
+// Homepage.
+// 1. A vertical "moving picture" whose left edge sits on the centre line: a
+//    pixelated landscape whose pixels slowly shift and shimmer, standing in
+//    for a video to come.
+// 2. Two screens: the first with the tagline and EXPLORE, the second with the
+//    interactive project. EXPLORE, scrolling, swiping or the arrow keys slide
+//    smoothly from one to the other, a whole screen at a time.
 (function () {
-  var INTRO    = 1600;   // ms — first image fading in from nothing
-  var DISSOLVE = 1800;   // ms — one image dissolving into the other
-  var HOLD     = 7000;   // ms — how long each image stays fully visible
+  'use strict';
+  var root = document.documentElement;
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  document.addEventListener('DOMContentLoaded', function () {
-    var box = document.querySelector('[data-home-fade]');
-    if (!box) return;
-    var imgs = box.querySelectorAll('.home-img');
-    var caption = box.querySelector('.home-caption');
-    if (!imgs.length) return;
-
-    // Rotate the opening image per visit; fall back to random if storage
-    // is unavailable (private mode etc).
-    var current;
-    try {
-      var last = parseInt(window.localStorage.getItem('ssh-home-first'), 10);
-      current = isNaN(last) ? Math.floor(Math.random() * imgs.length)
-                            : (last + 1) % imgs.length;
-      window.localStorage.setItem('ssh-home-first', String(current));
-    } catch (e) {
-      current = Math.floor(Math.random() * imgs.length);
+  // ---------------- moving picture ----------------
+  var vid = document.querySelector('.hero-video');
+  var cv = vid && vid.querySelector('canvas');
+  if (cv) {
+    var W = 10, H = 15, ctx = cv.getContext('2d');
+    cv.width = W; cv.height = H;
+    var img = ctx.createImageData(W, H);
+    function band (y, n) {
+      // sky → foliage → earth, nudged by the noise so the bands drift
+      var t = y / (H - 1) + n * .12;
+      if (t < .38) return mix([214, 230, 240], [150, 192, 232], t / .38);
+      if (t < .7)  return mix([88, 124, 72], [54, 86, 50], (t - .38) / .32);
+      return mix([96, 104, 60], [168, 138, 94], (t - .7) / .3);
     }
-
-    function ready (img) {
-      var loaded = img.complete && img.naturalWidth
-        ? Promise.resolve()
-        : new Promise(function (res) {
-            img.addEventListener('load', res, { once: true });
-            img.addEventListener('error', res, { once: true });
-          });
-      return loaded.then(function () {
-        return img.decode ? img.decode().catch(function () {}) : null;
-      });
-    }
-
-    // Fade image i in on top of whatever is showing.
-    function show (i, dur) {
-      for (var k = 0; k < imgs.length; k++) {
-        imgs[k].style.zIndex = (k === i) ? 2 : 1;   // incoming always on top
+    function mix (a, b, k) { k = Math.max(0, Math.min(1, k)); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
+    function frame (t) {
+      for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+        var n = Math.sin(x * .9 + t * .8) * .5 + Math.sin(y * .7 - t * .55) * .35 + Math.sin((x + y) * .45 + t * .3) * .4;
+        var c = band(y, n);
+        var f = 1 + .07 * Math.sin(x * 3.1 + y * 1.7 + t * 2.3);   // shimmer
+        var i = (y * W + x) * 4;
+        img.data[i] = c[0] * f; img.data[i + 1] = c[1] * f; img.data[i + 2] = c[2] * f; img.data[i + 3] = 255;
       }
-      var incoming = imgs[i];
-      incoming.style.transitionDuration = dur + 'ms';
-      // Read layout once so the browser registers the starting opacity (0)
-      // before the class flips it to 1 — guarantees the transition runs.
-      void incoming.offsetWidth;
-      incoming.classList.add('is-on');
-
-      window.setTimeout(function () {
-        for (var k = 0; k < imgs.length; k++) {
-          if (k === i) continue;
-          imgs[k].style.transitionDuration = '0ms';
-          imgs[k].classList.remove('is-on');        // hidden underneath, unseen
-        }
-      }, dur + 80);
+      ctx.putImageData(img, 0, 0);
     }
-
-    function cycle () {
-      var nextIdx = (current + 1) % imgs.length;
-      ready(imgs[nextIdx]).then(function () {
-        current = nextIdx;
-        show(current, DISSOLVE);
-        window.setTimeout(cycle, DISSOLVE + HOLD);
-      });
+    frame(0);
+    setTimeout(function () { vid.classList.add('is-on'); }, 250);
+    if (!reduce) {
+      var t0 = performance.now(), last = 0;
+      (function loop (now) {
+        if (now - last > 110 && !document.hidden) { last = now; frame((now - t0) / 1000); }   // ~9 frames a second
+        requestAnimationFrame(loop);
+      })(t0);
     }
+  }
 
-    // Warm up the other image(s) early so a dissolve never waits on network.
-    for (var k = 0; k < imgs.length; k++) if (k !== current) ready(imgs[k]);
+  // ---------------- two screens ----------------
+  var idx = 0, busyUntil = 0, DUR = 900;
+  function go (i, instant) {
+    i = i ? 1 : 0;
+    if (i === idx && !instant) return;
+    idx = i;
+    var pages = document.querySelector('[data-pages]');
+    if (instant && pages) { pages.style.transition = 'none'; }
+    root.classList.toggle('on-p2', idx === 1);
+    if (instant && pages) { void pages.offsetWidth; pages.style.transition = ''; }
+    busyUntil = performance.now() + DUR + 150;
+    try { history.replaceState(null, '', idx ? '#explore' : location.pathname + location.search); } catch (e) {}
+    document.dispatchEvent(new CustomEvent('ssh:page', { detail: idx }));
+  }
+  window.SSH_GO = go;
+  if (location.hash === '#explore') go(1, true);
 
-    ready(imgs[current]).then(function () {
-      // A short beat so the page itself has settled before the image appears.
-      window.setTimeout(function () {
-        show(current, INTRO);
-        if (caption) {
-          window.setTimeout(function () { caption.classList.add('is-on'); }, INTRO * 0.6);
-        }
-        if (imgs.length > 1) window.setTimeout(cycle, INTRO + HOLD);
-      }, 250);
-    });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-go]');
+    if (b) { go(+b.getAttribute('data-go')); return; }
+    var a = e.target.closest('a[href$="#explore"]');
+    if (a) {
+      e.preventDefault();
+      if (window.SSH_MENU) window.SSH_MENU.close();
+      setTimeout(function () { go(1); }, 200);
+    }
+  });
+
+  // wheel / trackpad: one gesture moves one screen; the momentum tail of a
+  // swipe is ignored until it dies down
+  var lastWheel = 0, sum = 0;
+  window.addEventListener('wheel', function (e) {
+    if (root.classList.contains('menu-open')) return;
+    e.preventDefault();
+    var now = performance.now();
+    if (now < busyUntil) { busyUntil = Math.max(busyUntil, Math.min(now + 160, busyUntil + 1200)); lastWheel = now; return; }
+    if (now - lastWheel > 200) sum = 0;
+    lastWheel = now;
+    sum += e.deltaY;
+    if (sum > 40) { sum = 0; go(1); }
+    else if (sum < -40) { sum = 0; go(0); }
+  }, { passive: false });
+
+  // touch swipes (not on the interactive model, which is turned by dragging)
+  var ty = null;
+  window.addEventListener('touchstart', function (e) {
+    ty = e.target.closest('.model') ? null : e.touches[0].clientY;
+  }, { passive: true });
+  window.addEventListener('touchend', function (e) {
+    if (ty === null) return;
+    var dy = e.changedTouches[0].clientY - ty; ty = null;
+    if (Math.abs(dy) > 50) go(dy < 0 ? 1 : 0);
+  });
+  window.addEventListener('touchmove', function (e) { if (!root.classList.contains('menu-open')) e.preventDefault(); }, { passive: false });
+
+  document.addEventListener('keydown', function (e) {
+    if (root.classList.contains('menu-open')) return;
+    if (['ArrowDown', 'PageDown', ' '].indexOf(e.key) >= 0) { e.preventDefault(); go(1); }
+    if (['ArrowUp', 'PageUp'].indexOf(e.key) >= 0) { e.preventDefault(); go(0); }
   });
 })();

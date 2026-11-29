@@ -4,15 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Our Mission — St. Sebastian Home</title>
-<meta name="description" content="St. Sebastian Home — a cultural and civic initiative beside St. Sava Orthodox Church in Jackson, California.">
+<meta name="description" content="St. Sebastian Home — a Serbian-American cultural and community center beside St. Sava Church in Jackson, California.">
 <meta property="og:site_name" content="St. Sebastian Home">
 <meta property="og:title" content="Our Mission — St. Sebastian Home">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#93AACB">
+<meta name="theme-color" content="#2E9BFF">
 <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+<link rel="preload" href="fonts/libre-baskerville-regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/heros-condensed.woff" as="font" type="font/woff" crossorigin>
 <script>
-  // language from this visit (default English) and page-transition support,
-  // set before the page is drawn so nothing flashes
   (function (d) {
     d.className += ' js';
     try { if (sessionStorage.getItem('ssh-lang') === 'sr') { d.className = d.className.replace('lang-en', 'lang-sr'); d.lang = 'sr-Cyrl'; } } catch (e) {}
@@ -25,56 +25,51 @@
 
 <header class="site-header">
   <a class="brand bi" href="index.html">
-    <img data-l="en" class="t-en" src="images/title-en.svg" width="707" height="64" alt="St. Sebastian Home">
-    <img data-l="sr" class="t-sr" src="images/title-sr.svg" width="858" height="78" alt="Дом Светог Севастијана">
+    <span data-l="en" class="brand-l"><img class="t-en" src="images/title-en.svg" width="707" height="64" alt="St. Sebastian Home"><span class="sub">Serbian-American Cultural &amp; Community Center · Jackson, CA</span></span>
+    <span data-l="sr" lang="sr-Cyrl" class="brand-l"><img class="t-sr" src="images/title-sr.svg" width="858" height="78" alt="Дом Светог Севастијана"><span class="sub">Српско-амерички културни и друштвени центар · Џексон, Калифорнија</span></span>
   </a>
-  <div class="controls">
-    <button class="lang-btn" type="button" aria-label="Српски">
-      <svg class="flag flag-rs" viewBox="0 0 26 17" aria-hidden="true"><rect width="26" height="5.67" fill="#B65A54"/><rect y="5.67" width="26" height="5.66" fill="#4C6488"/><rect y="11.33" width="26" height="5.67" fill="#F3F1EB"/></svg>
-      <svg class="flag flag-us" viewBox="0 0 26 17" aria-hidden="true"><rect width="26" height="17" fill="#F3F1EB"/><g fill="#B65A54"><rect y="0" width="26" height="1.31"/><rect y="2.62" width="26" height="1.31"/><rect y="5.23" width="26" height="1.31"/><rect y="7.85" width="26" height="1.31"/><rect y="10.46" width="26" height="1.31"/><rect y="13.08" width="26" height="1.31"/><rect y="15.69" width="26" height="1.31"/></g><rect width="11" height="9.15" fill="#4C6488"/><g fill="#F3F1EB" opacity=".75"><circle cx="2.2" cy="2" r=".55"/><circle cx="5.5" cy="2" r=".55"/><circle cx="8.8" cy="2" r=".55"/><circle cx="3.85" cy="4.6" r=".55"/><circle cx="7.15" cy="4.6" r=".55"/><circle cx="2.2" cy="7.2" r=".55"/><circle cx="5.5" cy="7.2" r=".55"/><circle cx="8.8" cy="7.2" r=".55"/></g></svg>
-    </button>
-    <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu" data-open="Open menu" data-close="Close menu">
-      <span></span><span></span><span></span>
-    </button>
-  </div>
-  <nav class="menu" id="menu" aria-label="Menu">
-    <ul class="menu-nav">
-      <li><a href="mission.html" class="current"><span class="bi"><span data-l="en">Our Mission</span><span data-l="sr" lang="sr-Cyrl">Наша мисија</span></span></a></li>
-      <li><a href="place.html"><span class="bi"><span data-l="en">About the Place and People</span><span data-l="sr" lang="sr-Cyrl">О месту и људима</span></span></a></li>
-      <li><a href="history.html"><span class="bi"><span data-l="en">History</span><span data-l="sr" lang="sr-Cyrl">Историја</span></span></a></li>
-      <li><a href="project.html" class="is-red"><span class="bi"><span data-l="en">The Project</span><span data-l="sr" lang="sr-Cyrl">Пројекат</span></span></a></li>
-      <li><a href="team.html"><span class="bi"><span data-l="en">Our Team</span><span data-l="sr" lang="sr-Cyrl">Наш тим</span></span></a></li>
-      <li class="gap" aria-hidden="true"></li>
-      <li><a href="donate.html"><span class="bi"><span data-l="en">Donate</span><span data-l="sr" lang="sr-Cyrl">Донирајте</span></span></a></li>
-    </ul>
-  </nav>
 </header>
 
-<main class="container">
-  <div class="page-head">
-    <h1 class="page-title"><span class="bi"><span data-l="en">Our Mission</span><span data-l="sr" lang="sr-Cyrl">Наша мисија</span></span></h1>
-  </div>
-  <div class="page-body">
-    <figure class="pix">
-      <img src="images/pixel/mission.png" width="32" height="24" alt="Image to follow: Architectural visualization – the central room and library.">
-      <figcaption><span class="bi-block"><span data-l="en">Architectural visualization – the central room and library.</span><span data-l="sr" lang="sr-Cyrl">Архитектонска визуелизација – централна просторија и библиотека.</span></span></figcaption>
-    </figure>
-    <div class="text">
-    <p><span class="bi-block"><span data-l="en">As the first and oldest Serbian Orthodox parish in North America, Jackson is a historic center of cultural and social significance for the Serbian community, and for the history of mining in America.</span><span data-l="sr" lang="sr-Cyrl">Као прва и најстарија српска православна парохија у Северној Америци, Џексон представља историјско средиште од културног и друштвеног значаја за српску заједницу, али и за историју рударства у Америци.</span></span></p>
-    <p><span class="bi-block"><span data-l="en">St. Sebastian Home is conceived to complete the historic church complex, spatially and functionally. It will allow the community’s cultural heritage to be systematically preserved, studied, and presented to the public.</span><span data-l="sr" lang="sr-Cyrl">Пројекат изградње Дома Светог Севастијана осмишљен је са циљем да просторно и функционално заокружи историјски црквени комплекс. Изградња овог дома омогућиће да се културно наслеђе систематски чува, проучава и јавно представља.</span></span></p>
-    <p><span class="bi-block"><span data-l="en">The building is designed as an institution dedicated to Serbian history in America, serving the local community in its everyday spiritual needs as well as visitors and pilgrims.</span><span data-l="sr" lang="sr-Cyrl">Објекат је пројектован као институција посвећена српској историји у Америци, намењен подједнако локалној заједници за свакодневне духовне потребе, као и посетиоцима и ходочасницима.</span></span></p>
-    </div>
-  </div>
+<main class="page-main">
+  <h1 class="page-title"><span class="bi"><span data-l="en">Our Mission</span><span data-l="sr" lang="sr-Cyrl">Наша мисија</span></span></h1>
+    <section class="blk split "><figure class="pix land "><img src="images/pixel/mission-1.png" width="12" height="8" alt="Image to follow: The central room and library"><figcaption class="cap"><span class="bi-block"><span data-l="en">The central room and library</span><span data-l="sr" lang="sr-Cyrl">Централна просторија и библиотека</span></span></figcaption></figure><div class="text"><p><span class="bi-block"><span data-l="en">As the first and oldest Serbian Orthodox parish in North America, Jackson is a historic center of cultural and social significance for the Serbian community, and for the history of mining in America.</span><span data-l="sr" lang="sr-Cyrl">Као прва и најстарија српска православна парохија у Северној Америци, Џексон представља историјско средиште од културног и друштвеног значаја за српску заједницу, али и за историју рударства у Америци.</span></span></p><p><span class="bi-block"><span data-l="en">St. Sebastian Home is conceived to complete the historic church complex, spatially and functionally. It will allow the community’s cultural heritage to be systematically preserved, studied, and presented to the public.</span><span data-l="sr" lang="sr-Cyrl">Пројекат изградње Дома Светог Севастијана осмишљен је са циљем да просторно и функционално заокружи историјски црквени комплекс. Изградња овог дома омогућиће да се културно наслеђе систематски чува, проучава и јавно представља.</span></span></p></div></section>
+  <section class="blk bleed"><figure class="pix pano "><img src="images/pixel/mission-2.png" width="24" height="10" alt="Image to follow: The foothills of the Sierra Nevada around Jackson"><figcaption class="cap"><span class="bi-block"><span data-l="en">The foothills of the Sierra Nevada around Jackson</span><span data-l="sr" lang="sr-Cyrl">Подножје Сијера Неваде око Џексона</span></span></figcaption></figure></section>
+  <section class="blk split small rev"><figure class="pix vert "><img src="images/pixel/mission-3.png" width="8" height="12" alt="Image to follow: The streetfront on North Main Street"><figcaption class="cap"><span class="bi-block"><span data-l="en">The streetfront on North Main Street</span><span data-l="sr" lang="sr-Cyrl">Улично прочеље у улици North Main Street</span></span></figcaption></figure><div class="text"><p><span class="bi-block"><span data-l="en">The building is designed as an institution dedicated to Serbian history in America, serving the local community in its everyday spiritual needs as well as visitors and pilgrims.</span><span data-l="sr" lang="sr-Cyrl">Објекат је пројектован као институција посвећена српској историји у Америци, намењен подједнако локалној заједници за свакодневне духовне потребе, као и посетиоцима и ходочасницима.</span></span></p><p><span class="bi-block"><span data-l="en">Its spaces are meant for everyday life as much as for special occasions: reading and study in the library, exhibitions of the parish’s historic objects, lectures and conferences, feasts and banquets, and gatherings of the wider Jackson community.</span><span data-l="sr" lang="sr-Cyrl">Његови простори намењени су свакодневном животу колико и посебним приликама: читању и проучавању у библиотеци, излагању историјских предмета парохије, предавањима и конференцијама, славама и банкетима, као и окупљањима шире заједнице Џексона.</span></span></p></div></section>
+  <section class="blk pair "><figure class="pix sq "><img src="images/pixel/mission-4.png" width="10" height="10" alt="Image to follow: A Christmas fire on the gumno"><figcaption class="cap"><span class="bi-block"><span data-l="en">A Christmas fire on the <em>gumno</em></span><span data-l="sr" lang="sr-Cyrl">Бадњачка ватра на гумну</span></span></figcaption></figure><figure class="pix land "><img src="images/pixel/mission-5.png" width="12" height="8" alt="Image to follow: The creek below the building"><figcaption class="cap"><span class="bi-block"><span data-l="en">The creek below the building</span><span data-l="sr" lang="sr-Cyrl">Поток испод здања</span></span></figcaption></figure></section>
+  <section class="blk tblk center"><div class="text"><p><span class="bi-block"><span data-l="en">At its heart lies the tradition the founding families brought with them: the ancient Serbian spirit of <em>sabornost</em> (communal togetherness), and the epic poetry that was passed down, generation after generation, in circles of listeners.</span><span data-l="sr" lang="sr-Cyrl">У његовом средишту је предање које су породице оснивача донеле са собом: древни српски дух саборности и епска поезија, која се из генерације у генерацију преносила у круговима слушалаца.</span></span></p></div></section>
 </main>
 
 <footer class="site-footer">
-  <span class="bi f-left"><span data-l="en">Jackson, California</span><span data-l="sr" lang="sr-Cyrl">Џексон, Калифорнија</span></span>
+  <span class="bi f-left"><span data-l="en">St. Sava Serbian Orthodox Church, Jackson, CA</span><span data-l="sr" lang="sr-Cyrl">Српска православна црква Светог Саве, Џексон, Калифорнија</span></span>
   <span class="bi f-right"><span data-l="en">© 2026 St. Sebastian Home</span><span data-l="sr" lang="sr-Cyrl">© 2026 Дом Светог Севастијана</span></span>
 </footer>
 
+<div class="controls">
+  <button class="lang-btn" type="button" aria-label="Српски">
+      <svg class="flag flag-rs" viewBox="0 0 26 17" aria-hidden="true"><rect width="26" height="5.67" fill="#B65A54"/><rect y="5.67" width="26" height="5.66" fill="#4C6488"/><rect y="11.33" width="26" height="5.67" fill="#F3F1EB"/></svg>
+      <svg class="flag flag-us" viewBox="0 0 26 17" aria-hidden="true"><rect width="26" height="17" fill="#F3F1EB"/><g fill="#B65A54"><rect y="0" width="26" height="1.31"/><rect y="2.62" width="26" height="1.31"/><rect y="5.23" width="26" height="1.31"/><rect y="7.85" width="26" height="1.31"/><rect y="10.46" width="26" height="1.31"/><rect y="13.08" width="26" height="1.31"/><rect y="15.69" width="26" height="1.31"/></g><rect width="11" height="9.15" fill="#4C6488"/><g fill="#F3F1EB" opacity=".75"><circle cx="2.2" cy="2" r=".55"/><circle cx="5.5" cy="2" r=".55"/><circle cx="8.8" cy="2" r=".55"/><circle cx="3.85" cy="4.6" r=".55"/><circle cx="7.15" cy="4.6" r=".55"/><circle cx="2.2" cy="7.2" r=".55"/><circle cx="5.5" cy="7.2" r=".55"/><circle cx="8.8" cy="7.2" r=".55"/></g></svg>
+  </button>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">
+    <span class="mb mb-open"><span class="bi"><span data-l="en">Information</span><span data-l="sr" lang="sr-Cyrl">Информације</span></span></span>
+    <span class="mb mb-close" aria-hidden="true"><span class="bi"><span data-l="en">Close</span><span data-l="sr" lang="sr-Cyrl">Затвори</span></span></span>
+  </button>
+</div>
+<nav class="menu" id="menu" aria-label="Menu">
+  <ul class="menu-nav">
+      <li><a href="mission.html" class="current"><span class="bi"><span data-l="en">Our Mission</span><span data-l="sr" lang="sr-Cyrl">Наша мисија</span></span></a></li>
+      <li><a href="place.html"><span class="bi"><span data-l="en">About the Place and People</span><span data-l="sr" lang="sr-Cyrl">О месту и људима</span></span></a></li>
+      <li><a href="history.html"><span class="bi"><span data-l="en">History</span><span data-l="sr" lang="sr-Cyrl">Историја</span></span></a></li>
+      <li class="pair"><a class="is-red" href="project.html"><span class="bi"><span data-l="en">Project Information</span><span data-l="sr" lang="sr-Cyrl">Информације о пројекту</span></span></a><span class="dot" aria-hidden="true">·</span><a class="is-red" href="index.html#explore"><span class="bi"><span data-l="en">Explore the Project</span><span data-l="sr" lang="sr-Cyrl">Истражите пројекат</span></span></a></li>
+      <li><a href="team.html"><span class="bi"><span data-l="en">Our Team</span><span data-l="sr" lang="sr-Cyrl">Наш тим</span></span></a></li>
+      <li class="gap" aria-hidden="true"></li>
+      <li><a href="donate.html"><span class="bi"><span data-l="en">Donate</span><span data-l="sr" lang="sr-Cyrl">Донирајте</span></span></a></li>
+  </ul>
+</nav>
+
 <script src="js/typeset.js?v=3"></script>
-<script src="js/transition.js?v=1"></script>
-<script src="js/lang.js?v=1"></script>
-<script src="js/menu.js?v=1"></script>
+<script src="js/transition.js?v=3"></script>
+<script src="js/lang.js?v=3"></script>
+<script src="js/brand.js?v=3"></script>
+<script src="js/menu.js?v=3"></script>
 </body>
 </html>

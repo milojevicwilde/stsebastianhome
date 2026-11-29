@@ -43,13 +43,14 @@
       nodes[i].nodeValue = chars.join('');
     }
   }
+  function apply (p) {
+    var parts = p.querySelectorAll('[data-l]');
+    var targets = parts.length ? Array.prototype.slice.call(parts) : [p];
+    targets.forEach(function (t) { bindSmall(t); bindTail(t); });
+  }
+  window.SSH_TYPESET = apply;      // for text that changes later (slider captions)
   function run () {
-    var els = document.querySelectorAll('main p, main dd, main figcaption');
-    Array.prototype.forEach.call(els, function (p) {
-      var parts = p.querySelectorAll('[data-l]');
-      var targets = parts.length ? Array.prototype.slice.call(parts) : [p];
-      targets.forEach(function (t) { bindSmall(t); bindTail(t); });
-    });
+    Array.prototype.forEach.call(document.querySelectorAll('main p, main dd, main figcaption'), apply);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
 })();
