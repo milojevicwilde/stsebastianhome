@@ -18,17 +18,19 @@ js/lang.js            English / Serbian switch (cross-fade; remembered while bro
 js/menu.js            INFORMATION menu
 js/typeset.js         Line breaks: last line ≥ 3 words; no line ending on "of / the / and / и / у …"
 js/transition.js      Page-to-page fade
-fonts/                Libre Baskerville (+ Liberation Serif for Cyrillic): titles, menu, captions, footer
-                      Heros Condensed (+ Liberation Sans Narrow for Cyrillic): subtitle under the name
-                      Licences in fonts/
+fonts/                Liberation Serif (Times New Roman equivalent, Latin + Cyrillic): titles,
+                      menu, captions, subtitle, footer — identical in both languages. Licence in fonts/
 images/title-*.svg    Header lettering, traced from the artwork
-images/pixel/         Pixelated placeholders (generic, not from the project renderings)
+images/pixel/         Pixelated placeholders (generic), stored large with hard edges so zooming stays sharp
 ```
 
 ## Type and colour
-- Lettering: traced artwork. Titles, menu, captions, footer, buttons: Libre Baskerville, capitals
-  (as the Milojević + Wilde wordmark). Running text: Helvetica Neue Light (as Milojević + Wilde).
-- Blue `#2E9BFF`, ink `#0E1424`, red `#9E3729`.
+- Lettering: traced artwork. Titles, menu, captions, subtitle, footer, buttons: one serif for both
+  alphabets. Running text: Helvetica Neue Light (as Milojević + Wilde).
+- Colours from the Dušan Milojević site: sky blue `#D3E8F8`, off-white `#FBFAF6`, ink `#1F170E`,
+  running text `#3A332B`, grey `#5A6470`, red `#A23425`. EXPLORE pulses like ANFRAGEN there.
+- Every paragraph has one width (`--measure`): 31rem, or five grid columns on narrower windows.
+- Page titles sit in the header, centred on the page and level with the lettering.
 
 ## Layout
 - Header (name + subtitle) scrolls away; flag + INFORMATION stay fixed top right, with a soft blur

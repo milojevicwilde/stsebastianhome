@@ -1,31 +1,34 @@
 /* ==========================================================================
    ST. SEBASTIAN HOME — Дом Светог Севастијана
    Same system as the Milojević + Wilde site:
-   - Type: header lettering traced from the artwork; titles, menu, captions
-     and footer in Libre Baskerville capitals (as the M+W wordmark); running
-     text in Helvetica Neue Light (as M+W). Subtitle under the name in a
-     condensed Helvetica-style face, fitted to the width of the name.
+   - Type: header lettering traced from the artwork; titles, menu, captions,
+     subtitle and footer in one serif (Times New Roman equivalent) for both
+     alphabets; running text in Helvetica Neue Light (as M+W).
    - One spacing scale; text boxes trimmed to their letters; no needless
      scrolling; clean line breaks (js/typeset.js).
-   - Colours: bright blue, near-black ink, the red of the lettering.
+   - Colours: from the Dušan Milojević site — sky blue, off-white, near-black, red.
    ========================================================================== */
 
-/* Libre Baskerville for Latin; Liberation Serif for Cyrillic (Libre
-   Baskerville has none), under one family name */
-@font-face{ font-family: 'SSH Display'; src: url('../fonts/libre-baskerville-regular.woff') format('woff'); font-weight: 400; font-display: swap; }
-@font-face{ font-family: 'SSH Display'; src: url('../fonts/serif-cyrillic.woff') format('woff'); font-weight: 400; font-display: swap; unicode-range: U+0400-045F, U+2116; }
-@font-face{ font-family: 'SSH Condensed'; src: url('../fonts/heros-condensed.woff') format('woff'); font-weight: 400; font-display: swap; }
-@font-face{ font-family: 'SSH Condensed'; src: url('../fonts/narrow-cyrillic.woff') format('woff'); font-weight: 400; font-display: swap; unicode-range: U+0400-045F, U+2116; }
+/* One serif for both alphabets, so English and Serbian match exactly:
+   Liberation Serif (metric equivalent of Times New Roman). */
+@font-face{ font-family: 'SSH Serif'; src: url('../fonts/serif-regular.woff') format('woff'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face{ font-family: 'SSH Serif'; src: url('../fonts/serif-italic.woff') format('woff'); font-weight: 400; font-style: italic; font-display: swap; }
 
 :root{
-  --bg:    #2E9BFF;
-  --ink:   #0E1424;
-  --red:   #9E3729;
-  --veil:  rgba(46, 155, 255, .72);
+  /* colours from the Dušan Milojević site */
+  --bg:    #D3E8F8;   /* light, bright sky blue */
+  --paper: #FBFAF6;   /* off-white */
+  --ink:   #1F170E;   /* near-black */
+  --ink-2: #3A332B;   /* running text */
+  --ink-soft: #5A6470;
+  --red:   #A23425;
+  --veil:  rgba(211, 232, 248, .78);
 
   --f-body:    'Helvetica Neue', Helvetica, Arial, sans-serif;
-  --f-display: 'SSH Display', 'Libre Baskerville', Baskerville, 'Times New Roman', serif;
-  --f-cond:    'SSH Condensed', 'Helvetica Neue', 'Arial Narrow', sans-serif-condensed, sans-serif;
+  --f-display: 'SSH Serif', 'Times New Roman', Times, serif;
+  /* one width for every paragraph: 31rem, or five grid columns where the
+     window is narrower, so every text slot can hold it */
+  --measure: min(31rem, calc((100vw - 16px - 2 * var(--pad) - 11 * var(--g)) / 12 * 5 + 4 * var(--g)));
 
   --pad: clamp(20px, 5vw, 64px);
   --g:   clamp(16px, 2vw, 32px);           /* grid gutter */
@@ -36,6 +39,7 @@
 
   /* header lettering: one unit = one pixel of the artwork */
   --u: min(.48px, calc((100vw - 2 * var(--pad) - 260px) / 858));
+  --brand-h: calc(var(--u) * 78);          /* height of the lettering (Serbian, the taller) */
 
   --fs-text: .95rem;
   --lh-text: 1.65;
@@ -53,7 +57,7 @@ body{
   display: flex;
   flex-direction: column;
   background: var(--bg);
-  color: var(--ink);
+  color: var(--ink-2);
   font-family: var(--f-body);
   font-weight: 300;
   font-size: 16px;
@@ -101,27 +105,50 @@ html.page-leaving::after{ opacity: 1; animation: curtain-in .24s cubic-bezier(.4
 .lang-en .bi-block > [data-l="sr"], .lang-sr .bi-block > [data-l="en"]{ position: absolute; top: 0; left: 0; right: 0; opacity: 0; filter: blur(2px); pointer-events: none; }
 
 /* ==========================================================================
-   HEADER — scrolls away with the page; no rule
+   HEADER — scrolls away with the page; no rule.
+   Lettering left, page title centred on the page, level with the lettering.
    ========================================================================== */
-.site-header{ flex: none; padding: var(--s3) var(--pad) 0; }
-.brand{ align-items: start; }
+.site-header{
+  flex: none;
+  position: relative;
+  padding: var(--s3) var(--pad) 0;
+}
+.brand{ align-items: start; color: var(--ink); }
 .brand-l{ display: flex; flex-direction: column; align-items: flex-start; }
+/* both lettering versions get the same box, bottom-aligned, so the subtitle
+   sits at exactly the same height in both languages */
+.brand .lettering{ height: var(--brand-h); display: flex; align-items: flex-end; }
 .brand img{ display: block; width: auto; }
-.brand .t-en{ height: calc(var(--u) * 64); }
-.brand .t-sr{ height: calc(var(--u) * 78); margin-top: calc(var(--u) * -1); }
-/* subtitle: one line, fitted to the width of the name by js/brand.js */
+.brand .t-en{ height: calc(var(--u) * 64); margin-bottom: calc(var(--u) * 7); }
+.brand .t-sr{ height: calc(var(--u) * 78); }
+/* subtitle: one line, same size in both languages, fitted by js/brand.js */
 .brand .sub{
   display: block;
-  margin-top: calc(var(--u) * 16);
-  font-family: var(--f-cond);
+  margin-top: calc(var(--u) * 14);
+  font-family: var(--f-display);
   font-weight: 400;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1;
-  letter-spacing: .03em;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.header-title{
+  position: absolute;
+  left: 50%;
+  top: calc(var(--s3) + var(--brand-h) / 2);
+  transform: translate(-50%, -50%);
+  margin: 0;
+  font-family: var(--f-display);
+  font-weight: 400;
+  font-size: clamp(1rem, .5vw + .8rem, 1.3rem);
+  line-height: 1.2;
+  letter-spacing: .12em;
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--ink);
 }
+.header-title.is-red{ color: var(--red); }
+.header-title > .bi{ justify-items: center; }
 
 /* ==========================================================================
    CONTROLS — flag + INFORMATION, fixed top right at all times, with a soft
@@ -130,26 +157,30 @@ html.page-leaving::after{ opacity: 1; animation: curtain-in .24s cubic-bezier(.4
 .controls{
   position: fixed;
   z-index: 300;
-  top: calc(var(--s3) + var(--u) * 32);
   right: var(--pad);
   transform: translateY(-50%);
   display: flex;
   align-items: center;
   gap: 22px;
+  top: calc(var(--s3) + var(--brand-h) / 2);
 }
+/* soft blur behind the whole group (flag and INFORMATION alike): an even
+   frosted field whose edges fade out on all four sides */
 .controls::before{
   content: "";
   position: absolute;
-  inset: -16px -26px;
+  inset: -22px -34px;
   z-index: -1;
-  border-radius: 40px;
-  background: rgba(46, 155, 255, .35);
-  -webkit-backdrop-filter: blur(10px);
-          backdrop-filter: blur(10px);
-  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
-          mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
-  -webkit-mask-size: 100% 100%;
-          mask-size: 100% 100%;
+  background: rgba(211, 232, 248, .55);   /* the page blue: invisible at rest, frosts what passes under */
+  -webkit-backdrop-filter: blur(12px);
+          backdrop-filter: blur(12px);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 34px, #000 calc(100% - 34px), transparent 100%),
+                      linear-gradient(to bottom, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%);
+  -webkit-mask-composite: source-in;
+          mask-image: linear-gradient(to right, transparent 0, #000 34px, #000 calc(100% - 34px), transparent 100%),
+                      linear-gradient(to bottom, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%);
+          mask-composite: intersect;
+  transition: opacity .3s ease;
 }
 .menu-open .controls::before{ opacity: 0; }
 
@@ -161,7 +192,7 @@ html.page-leaving::after{ opacity: 1; animation: curtain-in .24s cubic-bezier(.4
 .menu-btn{
   display: inline-grid;
   font-family: var(--f-display);
-  font-size: .8rem;
+  font-size: .86rem;
   line-height: 1;
   letter-spacing: .14em;
   text-transform: uppercase;
@@ -210,7 +241,8 @@ html.page-leaving::after{ opacity: 1; animation: curtain-in .24s cubic-bezier(.4
               -webkit-backdrop-filter .6s cubic-bezier(.3,0,.2,1), backdrop-filter .6s cubic-bezier(.3,0,.2,1),
               opacity .3s ease, visibility 0s linear 0s;
 }
-.menu-nav{ display: flex; flex-direction: column; align-items: center; text-align: center; padding: var(--s4) var(--pad); }
+.menu-nav{ width: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; padding: var(--s4) var(--pad); }
+.menu-nav li{ display: flex; justify-content: center; }
 .menu-nav a{
   display: block;
   padding: clamp(9px, 1.3vh, 14px) 0;
@@ -230,23 +262,30 @@ html.page-leaving::after{ opacity: 1; animation: curtain-in .24s cubic-bezier(.4
 .menu-nav a:hover .bi, .menu-nav a:focus-visible .bi{ opacity: .6; }
 .menu-nav a.current .bi > [data-l]{ text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .4em; }
 .menu-nav .is-red{ color: var(--red); }
-.menu-nav .pair{ display: flex; align-items: center; justify-content: center; gap: 1.6em; }
-.menu-nav .dot{ font-family: var(--f-display); color: var(--red); opacity: 0; transition: opacity .4s ease; }
+.menu-nav li{ width: 100%; }
+.menu-nav .pair{ display: grid; grid-template-columns: 1fr 3.2em 1fr; align-items: center; }
+.menu-nav .pair > a:first-child{ justify-self: end; }
+.menu-nav .pair > a:last-child{ justify-self: start; }
+.menu-nav .pair .bi{ justify-items: inherit; }
+.menu-nav .dot{ justify-self: center; font-family: var(--f-display); color: var(--red); opacity: 0; transition: opacity .4s ease; }
+.menu-nav a .bi{ justify-items: center; }
 .menu-nav .gap{ height: clamp(28px, 6vh, 64px); }
 .menu-open .menu-nav a{ opacity: 1; filter: blur(0); transform: none; transition: opacity .5s ease, filter .5s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
 .menu-open .menu-nav .dot{ opacity: 1; transition-delay: .3s; }
-.menu-open .menu-nav li:nth-child(1) a{ transition-delay: .14s; }
-.menu-open .menu-nav li:nth-child(2) a{ transition-delay: .20s; }
-.menu-open .menu-nav li:nth-child(3) a{ transition-delay: .26s; }
-.menu-open .menu-nav li:nth-child(4) a{ transition-delay: .32s; }
-.menu-open .menu-nav li:nth-child(5) a{ transition-delay: .38s; }
-.menu-open .menu-nav li:nth-child(7) a{ transition-delay: .48s; }
+.menu-open .menu-nav li:nth-child(1) a{ transition-delay: .12s; }
+.menu-open .menu-nav li:nth-child(2) a{ transition-delay: .17s; }
+.menu-open .menu-nav li:nth-child(3) a{ transition-delay: .22s; }
+.menu-open .menu-nav li:nth-child(4) a{ transition-delay: .27s; }
+.menu-open .menu-nav li:nth-child(5) a{ transition-delay: .32s; }
+.menu-open .menu-nav li:nth-child(6) a{ transition-delay: .37s; }
+.menu-open .menu-nav li:nth-child(8) a{ transition-delay: .46s; }
 
 /* ==========================================================================
    CONTENT PAGES — a 12-column grid; blocks of image + text in varied
    arrangements, spaced by --s4
    ========================================================================== */
 .page-main{ padding: var(--s4) var(--pad) var(--s4); }
+.page-main > .blk:first-child{ margin-top: 0; }
 .page-title{
   margin: 0 0 var(--s4);
   font-family: var(--f-display);
@@ -274,15 +313,15 @@ html.page-leaving::after{ opacity: 1; animation: curtain-in .24s cubic-bezier(.4
 .cap{
   margin-top: calc(var(--s1) + 6px);
   font-family: var(--f-display);
-  font-size: .64rem;
+  font-size: .68rem;
   line-height: 1.55;
   letter-spacing: .1em;
   text-transform: uppercase;
-  color: var(--ink);
+  color: var(--ink-soft);
 }
 
 /* running text */
-.text{ max-width: 40em; }
+.text{ width: 100%; max-width: var(--measure); }
 .text p{ font-size: var(--fs-text); line-height: var(--lh-text); }
 .text p + p{ margin-top: var(--s2); }
 .text a{ text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
@@ -293,9 +332,9 @@ html.page-leaving::after{ opacity: 1; animation: curtain-in .24s cubic-bezier(.4
 .split.rev > .pix{ grid-column: 7 / 13; grid-row: 1; }
 .split.rev > .text{ grid-column: 1 / 6; grid-row: 1; }
 .split.small > .pix{ grid-column: 1 / 5; }
-.split.small > .text{ grid-column: 6 / 12; }
+.split.small > .text{ grid-column: 6 / 13; }
 .split.small.rev > .pix{ grid-column: 9 / 13; }
-.split.small.rev > .text{ grid-column: 2 / 8; }
+.split.small.rev > .text{ grid-column: 1 / 8; }
 
 /* full bleed, edge to edge */
 .bleed{ display: block; margin-inline: calc(-1 * var(--pad)); }
@@ -303,7 +342,7 @@ html.page-leaving::after{ opacity: 1; animation: curtain-in .24s cubic-bezier(.4
 
 /* centred image with text below */
 .center > .pix{ grid-column: 4 / 10; }
-.center > .text{ grid-column: 4 / 10; }
+.center > .text{ grid-column: 4 / 10; justify-self: center; }
 
 /* two images */
 .pair > .pix:first-child{ grid-column: 1 / 8; }
@@ -313,8 +352,8 @@ html.page-leaving::after{ opacity: 1; animation: curtain-in .24s cubic-bezier(.4
 
 /* text alone */
 .tblk > .text{ grid-column: 1 / 8; }
-.tblk.center > .text{ grid-column: 4 / 10; }
-.tblk.lead > .text{ grid-column: 3 / 11; max-width: none; text-align: center; }
+.tblk.center > .text{ grid-column: 3 / 11; justify-self: center; }
+.tblk.lead > .text{ grid-column: 3 / 11; justify-self: center; text-align: center; }
 
 /* PROJECT — rigid: heading column + text column; images centred */
 .sect h2{
@@ -355,9 +394,11 @@ html.page-leaving::after{ opacity: 1; animation: curtain-in .24s cubic-bezier(.4
   letter-spacing: .08em;
   text-transform: uppercase;
 }
+
+.entity h2{ color: var(--ink); }
 .entity h2 a{ text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
 .entity .role{ margin: 0 0 var(--s2); font-family: var(--f-display); font-size: .64rem; letter-spacing: .1em; text-transform: uppercase; }
-.entity p:not(.role){ font-size: var(--fs-text); line-height: var(--lh-text); max-width: 40em; }
+.entity p:not(.role){ font-size: var(--fs-text); line-height: var(--lh-text); max-width: var(--measure); }
 .entity p:not(.role) + p{ margin-top: var(--s2); }
 .entity p:not(.role) [data-l]{ text-box: trim-both cap alphabetic; }
 
@@ -372,10 +413,11 @@ html.page-leaving::after{ opacity: 1; animation: curtain-in .24s cubic-bezier(.4
   justify-content: space-between;
   gap: var(--s1) 24px;
   font-family: var(--f-display);
-  font-size: .64rem;
+  font-size: .68rem;
   line-height: 1.4;
   letter-spacing: .1em;
   text-transform: uppercase;
+  color: var(--ink-soft);
 }
 .site-footer .f-right{ justify-items: end; }
 
@@ -417,6 +459,7 @@ html.is-home, html.is-home body{ height: 100%; overflow: hidden; overscroll-beha
 }
 .tagline{
   margin: 0;
+  color: var(--ink);
   font-family: var(--f-display);
   font-weight: 400;
   font-size: clamp(1.35rem, 2.7vw, 2.55rem);
@@ -430,17 +473,25 @@ html.is-home, html.is-home body{ height: 100%; overflow: hidden; overscroll-beha
 .tagline .bi > [data-l]{ text-wrap: balance; }
 .explore-btn{
   margin-top: var(--s3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 18px;
   font-family: var(--f-display);
-  font-size: .82rem;
-  letter-spacing: .24em;
+  font-size: clamp(.9rem, .35vw + .78rem, 1.1rem);
+  line-height: 1;
+  letter-spacing: .26em;
   text-transform: uppercase;
   color: var(--red);
-  padding: 8px 4px;
-  animation: breathe 3.4s ease-in-out infinite;
 }
-.explore-btn .bi{ justify-items: center; }
-.explore-btn:hover{ animation-play-state: paused; opacity: 1; }
-@keyframes breathe{ 0%, 100%{ opacity: 1; } 50%{ opacity: .35; } }
+.explore-btn .bi{ justify-items: center; margin-right: -.26em; }
+.explore-chev{ fill: none; stroke: var(--red); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+/* the pulse of ANFRAGEN on the Dušan Milojević site */
+.explore-btn .bi{ animation: breathe 2.8s ease-in-out 1.3s infinite; }
+.explore-chev{ animation: nudge 2.8s ease-in-out 1.3s infinite; }
+@keyframes breathe{ 0%, 100%{ opacity: 1; transform: scale(1); } 50%{ opacity: .55; transform: scale(.965); } }
+@keyframes nudge{ 0%, 100%{ opacity: 1; transform: translateY(0); } 50%{ opacity: .4; transform: translateY(3px); } }
 
 .explore-stage{ position: relative; flex: 1 1 auto; min-height: 0; container-type: size; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: var(--s4); }
 .model-wrap{ width: min(100cqw - 2 * var(--pad), (100cqh - var(--s4)) * 4 / 3 - 60px); aspect-ratio: 4 / 3; }
@@ -450,7 +501,11 @@ html.is-home, html.is-home body{ height: 100%; overflow: hidden; overscroll-beha
 /* ==========================================================================
    RESPONSIVE
    ========================================================================== */
+@media (max-width: 1180px){
+  .header-title{ position: static; transform: none; display: block; margin-top: var(--s4); text-align: center; }
+}
 @media (max-width: 760px){
+  :root{ --measure: 100%; }
   .blk > *{ grid-column: 1 / -1 !important; grid-row: auto !important; }
   .split.small > .pix, .pair > .pix:last-child, .pair.duo > .pix{ width: 72%; }
   .entities > .entity + .entity{ margin-top: var(--s3); }
@@ -458,10 +513,11 @@ html.is-home, html.is-home body{ height: 100%; overflow: hidden; overscroll-beha
 }
 @media (max-width: 640px){
   /* phones: controls on the top row, the name below at full width */
-  :root{ --u: calc((100vw - 2 * var(--pad)) / 860); }
+  :root{ --u: calc((100vw - 2 * var(--pad)) / 760); }
   .site-header{ padding-top: calc(var(--s3) + 38px); }
   .controls{ top: calc(var(--s3) + 4px); transform: none; }
-  .menu-nav .pair{ flex-direction: column; gap: 0; }
+  .header-title{ margin-top: var(--s3); }
+  .menu-nav .pair{ display: flex; flex-direction: column; }
   .menu-nav .dot{ display: none; }
   .site-footer{ flex-direction: column; }
   .site-footer .f-right{ justify-items: start; }
@@ -471,19 +527,18 @@ html.is-home, html.is-home body{ height: 100%; overflow: hidden; overscroll-beha
 }
 @media (prefers-reduced-motion: reduce){
   .pages{ transition: none; }
-  .explore-btn{ animation: none; }
+  .explore-btn .bi, .explore-chev{ animation: none; }
   .menu, .menu-open .menu, .menu-nav a, .menu-open .menu-nav a{ transition: opacity .2s ease, visibility 0s linear 0s !important; transition-delay: 0s !important; }
 }
 
 /* ==========================================================================
    PROJECT SLIDER + ENLARGED IMAGE (from Milojević + Wilde)
    ========================================================================== */
-:root{ --meta-h: 40px; --ink-soft: rgba(14,20,36,.75); --line: rgba(14,20,36,.22); }
-main, .site-footer, .controls{ transition: opacity var(--dur) var(--ease); }
+:root{ --meta-h: 40px; --line: rgba(90,100,112,.32); }
+main, .site-footer{ transition: opacity var(--dur) var(--ease); }
 body.lightbox-open{ overflow: hidden; }
 body.lightbox-open main, body.lightbox-open .site-footer, body.lightbox-open .site-header{ opacity: 0; }
-.slide-layer, .lightbox-img{ image-rendering: pixelated; image-rendering: crisp-edges; }
-.slider-frame{ background: rgba(14,20,36,.08); }
+.slider-frame{ background: rgba(31,23,14,.06); }
 .slider-stage{
   position: relative;
   width: 100%;
