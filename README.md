@@ -41,3 +41,14 @@ English and Serbian (Cyrillic) on every page; the flag top right switches.
 ## Files
 css/style.css · js/ (typeset, transition, lang, menu, pixel, home, cube,
 slider, lightbox, zoom, lead) · fonts/ · images/
+
+
+## Link previews
+
+When a link to the site is pasted into a message or a post, a card shows the
+header lettering (`images/share.png`) with the name St. Sebastian Home. The
+picture is given as `images/share.png` in each page's `<head>` (the lines
+starting `<meta property="og:image"` and `<meta name="twitter:image"`). Once
+the site has its own web address, write the full address there, e.g.
+`https://www.stsebastianhome.org/images/share.png`: Messages and Slack
+manage without it, but WhatsApp and Facebook need it to show the picture.

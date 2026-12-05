@@ -160,7 +160,7 @@ html.page-leaving::after{ opacity: 1; animation: curtain-in .24s cubic-bezier(.4
   display: block;
   margin-top: calc(var(--u) * 15);
   font-family: var(--f-sub);
-  font-size: calc(var(--u) * 27.9); /* English fills the width of its lettering; Serbian uses the same size */
+  font-size: calc(var(--u) * 27.54); /* English fills the width of its lettering (697.9); Serbian uses the same size */
   font-weight: 400;
   line-height: 1;
   white-space: nowrap;
