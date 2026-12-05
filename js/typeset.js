@@ -46,7 +46,8 @@
   function apply (p) {
     var parts = p.querySelectorAll('[data-l]');
     var targets = parts.length ? Array.prototype.slice.call(parts) : [p];
-    targets.forEach(function (t) { bindSmall(t); bindTail(t); });
+    var title = /^H[1-6]$/.test(p.tagName);       // titles break freely: a tied ending could run past a narrow column
+    targets.forEach(function (t) { bindSmall(t); if (!title) bindTail(t); });
   }
   window.SSH_TYPESET = apply;      // for text that changes later (slider captions)
   function run () {

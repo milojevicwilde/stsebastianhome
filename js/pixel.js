@@ -45,13 +45,15 @@
   function slider () {
     var src = window.SLIDER_SOURCES, root = document.querySelector('[data-slider]');
     if (!src || !root) return;
-    var size = Math.floor(root.getBoundingClientRect().width), P = window.SSH_P, n = Math.ceil(size / P);
+    var AR = parseFloat(root.getAttribute('data-ar')) || 1.5;
+    var size = Math.floor(root.getBoundingClientRect().width), P = window.SSH_P;
+    var n = Math.ceil(size / P), m = Math.ceil(Math.round(size / AR) / P);
     var out = new Array(src.length), left = src.length;
     src.forEach(function (u, i) {
       var im = new Image();
       im.onload = function () {
         var cv = document.createElement('canvas');
-        paint(cv, im, n, n);
+        paint(cv, im, n, m);
         out[i] = cv.toDataURL('image/png');
         if (--left === 0) {
           window.SLIDER_IMAGES = out;

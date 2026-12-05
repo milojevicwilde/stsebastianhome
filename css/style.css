@@ -7,10 +7,12 @@
      it, set in Lora (a classic serif with both Latin and Cyrillic letters).
    - Header: off-white bar like Milojević + Wilde, no rule. INFORMATION and
      EXPLORE on the left, the lettering centred, the flag on the right.
-   - Pages: two columns of equal width with one gap (--s3) between them.
-     Every image, title and paragraph sits on those two columns, so text
-     always has the same width and everything aligns, whatever the image
-     formats. Sections are divided by a hairline inside the margins.
+   - Pages: three columns of equal width with one gap (--gap), as on the
+     VOGELFREI site. A block takes one, two or all three of them (1-1-1,
+     2-1, 1-2 or 3), so every image, title and paragraph starts and ends on
+     the same few lines. Sections are divided by a hairline in the margins.
+   - Spacing: one unit (--sp) in four steps (--sp-xs, -s, -m, -l); every
+     gap on the site is one of them.
    - Colours: a bright, saturated sky blue; near-black; the lettering's red.
    ========================================================================== */
 
@@ -36,18 +38,23 @@
   --f-sub:  'Lora Sub', Georgia, 'Times New Roman', serif;
 
   --pad: clamp(20px, 5vw, 64px);
-  --s1:  clamp(6px, .6vw, 10px);              /* label to title, image to caption */
-  --s2:  clamp(16px, 1.6vw, 24px);            /* paragraph to paragraph */
-  --s3:  clamp(20px, 2.2vw, 30px);            /* THE unit: column gap, block to block */
-  --sec: calc(var(--s3) * 1.6);               /* above and below each section rule */
-  --cap-gap: 10px;
-  --cap-h: calc(var(--cap-gap) + .66rem);     /* one caption line, trimmed to its letters */
+  --gap: clamp(20px, 2.5vw, 36px);            /* between the three columns */
+  --sp:    clamp(28px, 3.3vw, 48px);          /* THE spacing unit */
+  --sp-xs: calc(var(--sp) * .5);              /* tag to title, between fact rows */
+  --sp-s:  calc(var(--sp) * .75);             /* title to text, image to image */
+  --sp-m:  var(--sp);                         /* under the header, text to images */
+  --sp-l:  calc(var(--sp) * 1.25);            /* above and below each section rule */
+  /* the old names, still used by the slider and the homepage */
+  --s1: 10px; --s2: var(--sp-xs); --s3: var(--gap); --sec: var(--sp-l);
+  --cap-gap: 12px;
+  --cap-h: calc(var(--cap-gap) + 12px);       /* one caption line */
+  --label: 12px;                              /* labels, captions, footer — as VOGELFREI */
 
   /* header lettering: one unit = one pixel of the artwork (Serbian is the wider) */
   --u: min(.56px, calc((100vw - 2 * var(--pad) - 420px) / 858));
   --brand-h: calc(var(--u) * 78);
 
-  --fs-text: .95rem;
+  --fs-text: 16.3px;                          /* body text — as VOGELFREI */
   --lh-text: 1.65;
   --ease: cubic-bezier(.65,0,.2,1);
   --dur: .48s;
@@ -56,7 +63,9 @@
 
 *, *::before, *::after{ box-sizing: border-box; }
 /* no scrollbar column: every page has the same width, so the header never shifts between pages */
-html{ background: var(--bg); -webkit-text-size-adjust: 100%; scrollbar-width: none; }
+/* off-white behind everything: whatever shows past the top or the bottom
+   edge of the page (pulling it on a phone) matches the header and footer */
+html{ background: var(--paper); -webkit-text-size-adjust: 100%; scrollbar-width: none; }
 html::-webkit-scrollbar{ display: none; width: 0; height: 0; }
 body{
   margin: 0;
@@ -65,10 +74,10 @@ body{
   display: flex;
   flex-direction: column;
   background: var(--bg);
-  color: var(--ink-2);
+  color: var(--ink);
   font-family: var(--f-body);
-  font-weight: 300;
-  font-size: 16px;
+  font-weight: 400;
+  font-size: var(--fs-text);
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -85,9 +94,8 @@ button{ font: inherit; color: inherit; background: none; border: 0; padding: 0; 
 
 /* text boxes trimmed to the letters, so every gap is the gap you see */
 .desc p [data-l], .cap [data-l], .tag > [data-l], .tag.bi > [data-l], .sec-title .bi > [data-l],
-.lead-title .bi > [data-l], .fact dt .bi > [data-l], .fact dd [data-l], .about-copy p [data-l],
-.founder h3 .bi > [data-l], .founder .role [data-l], .founder p [data-l], .page-head .sub p [data-l],
-.contact-row dt .bi > [data-l], .contact-row dd [data-l], .site-footer .bi > span{
+.lead-title .bi > [data-l], .fact dt .bi > [data-l], .fact dd [data-l],
+.founder .role [data-l], .site-footer .bi > span{
   text-box: trim-both cap alphabetic;
 }
 
@@ -154,7 +162,7 @@ html.page-leaving::after{ opacity: 1; animation: curtain-in .24s cubic-bezier(.4
 .brand-l{ display: flex; flex-direction: column; align-items: center; }
 .brand .lettering{ height: var(--brand-h); display: flex; align-items: flex-end; justify-content: center; }
 .brand img{ display: block; width: auto; }
-.brand .t-en{ height: calc(var(--u) * 64); margin-bottom: calc(var(--u) * 7); }
+.brand .t-en{ height: calc(var(--u) * 64); margin-bottom: calc(var(--u) * 14.2); }   /* its letters stand on the same line as the Serbian ones (baseline 8.8 above the English box's foot, 23 above the Serbian's) */
 .brand .t-sr{ height: calc(var(--u) * 78); }
 .brand .sub{
   display: block;
@@ -170,50 +178,41 @@ html.page-leaving::after{ opacity: 1; animation: curtain-in .24s cubic-bezier(.4
 .flag{ position: absolute; inset: 0; width: 26px; height: 17px; border-radius: 1.5px; box-shadow: 0 0 0 .5px rgba(28,27,24,.35); transition: opacity var(--lang-speed) cubic-bezier(.4,0,.2,1), transform .3s ease; }
 .lang-en .flag-us, .lang-sr .flag-rs{ opacity: 0; pointer-events: none; }
 .lang-btn:hover .flag{ transform: translateY(-1px); }
-.menu-open .brand{ opacity: .2; filter: blur(3px); }
+.menu-open .brand{ opacity: 0; }
 /* language switch: the two letterings cross-fade in place, opacity only —
    a blur would shift them by a fraction of a pixel */
 .brand.bi > [data-l]{ transition: opacity var(--lang-speed) cubic-bezier(.4,0,.2,1); transform: translateZ(0); backface-visibility: hidden; }
 .lang-en .brand.bi > [data-l="sr"], .lang-sr .brand.bi > [data-l="en"]{ filter: none; }
 
 /* ==========================================================================
-   MENU — a soft blur and veil wash down over the page; items appear one
-   after another, centred on one axis
+   MENU — the whole screen softly blurs and dims at once (no wipe); the
+   items fade in one after another, centred. BACK TO START sits apart at
+   the top, SUPPORT in a box at the bottom.
    ========================================================================== */
 .menu{
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100vh;
+  height: 100lvh;          /* the tallest the screen gets: also behind a phone's toolbars */
   z-index: 250;
   display: flex;
   align-items: center;
   justify-content: center;
   visibility: hidden;
   pointer-events: none;
-  background: var(--veil);
-  -webkit-backdrop-filter: blur(0px); backdrop-filter: blur(0px);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 42%, transparent 58%, transparent 100%);
-          mask-image: linear-gradient(to bottom, #000 0%, #000 42%, transparent 58%, transparent 100%);
-  -webkit-mask-size: 100% 220%; mask-size: 100% 220%;
-  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
-  -webkit-mask-position: 0 100%; mask-position: 0 100%;
+  background: rgba(184, 218, 252, .62);
+  -webkit-backdrop-filter: blur(18px) saturate(1.1); backdrop-filter: blur(18px) saturate(1.1);
   opacity: 0;
-  transition: -webkit-mask-position .55s cubic-bezier(.4,0,.2,1), mask-position .55s cubic-bezier(.4,0,.2,1),
-              -webkit-backdrop-filter .55s cubic-bezier(.4,0,.2,1), backdrop-filter .55s cubic-bezier(.4,0,.2,1),
-              opacity .4s ease, visibility 0s linear .55s;
+  transition: opacity .5s cubic-bezier(.4,0,.2,1), visibility 0s linear .5s;
 }
-.menu-open .menu{
-  visibility: visible; pointer-events: auto; opacity: 1;
-  -webkit-mask-position: 0 0; mask-position: 0 0;
-  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
-  transition: -webkit-mask-position .6s cubic-bezier(.3,0,.2,1), mask-position .6s cubic-bezier(.3,0,.2,1),
-              -webkit-backdrop-filter .6s cubic-bezier(.3,0,.2,1), backdrop-filter .6s cubic-bezier(.3,0,.2,1),
-              opacity .3s ease, visibility 0s linear 0s;
-}
-.menu-nav{ width: 100%; display: flex; flex-direction: column; align-items: center; padding: calc(var(--s3) * 2) var(--pad); }
+.menu-open .menu{ visibility: visible; pointer-events: auto; opacity: 1; transition: opacity .5s cubic-bezier(.4,0,.2,1), visibility 0s linear 0s; }
+.menu-nav{ width: 100%; display: flex; flex-direction: column; align-items: center; padding: var(--sp-l) var(--pad); }
 .menu-nav li{ width: 100%; display: flex; justify-content: center; }
 .menu-nav a{
   display: block;
-  padding: clamp(9px, 1.3vh, 14px) 0;
+  padding: clamp(9px, 1.3vh, 13px) 0;
   font-size: .95rem;
   font-weight: 400;
   line-height: 1.3;
@@ -222,39 +221,54 @@ html.page-leaving::after{ opacity: 1; animation: curtain-in .24s cubic-bezier(.4
   white-space: nowrap;
   color: var(--ink);
   opacity: 0;
-  filter: blur(4px);
-  transform: translateY(-10px);
-  transition: opacity .25s ease, filter .25s ease, transform .25s ease;
+  filter: blur(3px);
+  transition: opacity .25s ease, filter .25s ease;
 }
 .menu-nav a .bi{ justify-items: center; transition: opacity .2s ease; }
 .menu-nav a:hover .bi, .menu-nav a:focus-visible .bi{ opacity: .6; }
 .menu-nav .is-red{ color: var(--red); }
-.menu-nav .gap{ height: clamp(28px, 6vh, 64px); }
-.menu-open .menu-nav a{ opacity: 1; filter: blur(0); transform: none; transition: opacity .5s ease, filter .5s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
-.menu-open .menu-nav li:nth-child(1) a{ transition-delay: .12s; }
-.menu-open .menu-nav li:nth-child(2) a{ transition-delay: .17s; }
-.menu-open .menu-nav li:nth-child(3) a{ transition-delay: .22s; }
-.menu-open .menu-nav li:nth-child(4) a{ transition-delay: .27s; }
-.menu-open .menu-nav li:nth-child(5) a{ transition-delay: .32s; }
-.menu-open .menu-nav li:nth-child(6) a{ transition-delay: .37s; }
-.menu-open .menu-nav li:nth-child(8) a{ transition-delay: .46s; }
+.menu-nav .gap{ height: clamp(26px, 5.5vh, 56px); }
+/* ← BACK TO START */
+.menu-nav .back .bi > [data-l]{ display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+.menu-nav .back svg{ width: 15px; height: 15px; flex: none; }
+/* SUPPORT, in a box */
+.menu-nav .support a{
+  margin-top: 4px;
+  padding: 11px 22px;
+  border: 1px solid var(--ink);
+  transition: opacity .25s ease, filter .25s ease, background-color .2s ease, color .2s ease;
+}
+.menu-nav .support a:hover, .menu-nav .support a:focus-visible{ background: var(--ink); color: var(--bg); }
+.menu-nav .support a:hover .bi{ opacity: 1; }
+.menu-open .menu-nav a{ opacity: 1; filter: blur(0); transition: opacity .55s ease, filter .55s ease, background-color .2s ease, color .2s ease; }
+.menu-open .menu-nav li:nth-child(1) a{ transition-delay: .08s; }
+.menu-open .menu-nav li:nth-child(3) a{ transition-delay: .13s; }
+.menu-open .menu-nav li:nth-child(4) a{ transition-delay: .17s; }
+.menu-open .menu-nav li:nth-child(5) a{ transition-delay: .21s; }
+.menu-open .menu-nav li:nth-child(6) a{ transition-delay: .25s; }
+.menu-open .menu-nav li:nth-child(7) a{ transition-delay: .29s; }
+.menu-open .menu-nav li:nth-child(9) a{ transition-delay: .35s; }
+.menu-open .menu-nav a:hover, .menu-open .menu-nav a:focus-visible{ transition-delay: 0s; }
 
 /* ==========================================================================
-   CONTENT PAGES — two equal columns, one gap
+   CONTENT PAGES — the three-column grid
    ========================================================================== */
-.page-main{ padding: 0 var(--pad) var(--sec); }
+.page-main{ padding: var(--sp-m) var(--pad) var(--sp-l); }
 
-/* labels and titles, as on Milojević + Wilde project pages */
-.tag{
-  display: block;
-  margin: 0 0 var(--s2);
-  font-size: .68rem;
+.g3{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--gap); align-items: start; }
+.c1{ grid-column: 1; } .c2{ grid-column: 2; } .c3{ grid-column: 3; }
+.c12{ grid-column: 1 / 3; } .c23{ grid-column: 2 / 4; } .c123{ grid-column: 1 / 4; }
+
+/* labels above titles, captions, fact names — as the VOGELFREI labels */
+.tag, .cap, .fact dt, .contact-row dt, .founder .role{
+  font-size: var(--label);
   font-weight: 400;
-  line-height: 1;
-  letter-spacing: .1em;
+  line-height: 1.5;
+  letter-spacing: .12em;
   text-transform: uppercase;
   color: var(--ink-soft);
 }
+.tag{ display: block; margin: 0 0 12px; line-height: 1; }
 .lead-title, .sec-title{
   margin: 0;
   font-size: clamp(1.2rem, 2.2vw, 1.5rem);
@@ -266,26 +280,17 @@ html.page-leaving::after{ opacity: 1; animation: curtain-in .24s cubic-bezier(.4
 }
 .lead-title .bi, .sec-title .bi{ display: grid; }
 .lead-title .bi > [data-l], .sec-title .bi > [data-l]{ text-wrap: balance; }
-.desc p{ font-size: var(--fs-text); line-height: var(--lh-text); color: var(--ink); }
-.desc p + p{ margin-top: var(--s2); }
-.desc a, .about-copy a, .page-head a{ text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.detail-head{ margin-bottom: var(--sp-s); }
+.desc p, .founder p, .contact-row dd{ font-size: var(--fs-text); line-height: var(--lh-text); color: var(--ink); }
+.desc p + p, .founder p + p{ margin-top: 1.8em; }   /* the lines are trimmed to their letters, so this is the whole visible gap */
+.desc a, .founder a{ text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 
 /* images: crisp pixels, a frame that clips the hover zoom, one caption line */
-.pix{ margin: 0; min-width: 0; }
+.pix{ margin: 0; min-width: 0; display: flex; flex-direction: column; }
 .frame{ position: relative; display: block; overflow: hidden; aspect-ratio: var(--ar, 1.5); background: rgba(28,27,24,.08); }
 .frame img{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }   /* only the source: the pixelated canvas is what you see */
 .frame canvas{ position: absolute; left: 0; top: 0; display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
-.cap{
-  height: .66rem;
-  margin-top: var(--cap-gap);
-  font-size: .66rem;
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--ink-soft);
-}
+.cap{ height: 12px; margin-top: var(--cap-gap); line-height: 1; white-space: nowrap; }
 .zoom-layer{
   position: absolute;
   inset: 0;
@@ -300,86 +305,54 @@ html.page-leaving::after{ opacity: 1; animation: curtain-in .24s cubic-bezier(.4
 .zoom-layer.is-on{ opacity: 1; }
 .can-zoom .frame, .can-zoom .slider-frame{ cursor: zoom-in; }
 
-/* LEAD — the first block of a page, as a Milojević + Wilde project page:
-   image (or slider) left, label, title and text right, facts aligned to
-   the bottom edge of the image */
-.detail{
-  display: flex;
-  align-items: stretch;
-  gap: var(--s3);
-  margin-top: var(--s3);
-}
-.detail > .pix, .detail > .slider{ flex: none; width: calc(50% - var(--s3) / 2); }
-.detail-side{ flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; margin-bottom: var(--cap-h); }
-.detail > .slider + .detail-side{ margin-bottom: var(--meta-h); }
-.detail-head{ margin-bottom: var(--s3); }
-.detail-side .desc{ margin-bottom: var(--s3); }
-.facts{
-  --fact-max: calc(var(--s3) * 2.2);
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  margin: 0;
-}
-.fact{
-  flex: 1 1 auto;
-  max-height: var(--fact-max);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--s2);
-  padding: var(--s1) 0;
-  border-bottom: 1px solid var(--line);
-  font-size: .84rem;
-  line-height: 1.3;
-}
-.fact:first-child{ border-top: 1px solid var(--line); }
-.fact dt{ margin: 0; flex: none; color: var(--ink-soft); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; }
-.fact dd{ margin: 0; text-align: right; color: var(--ink); }
-.detail.is-long{ align-items: flex-start; }
-.detail.is-long .facts{ flex: none; display: block; }
-.detail.is-long .fact{ max-height: none; padding: calc(var(--s1) + 4px) 0; }
+/* LEAD — the first block: the picture (or slider) across two columns,
+   label, title, text (and facts) in the third */
+.lead > .pix, .lead > .slider{ grid-column: 1 / 3; }
+.lead > .detail-side{ grid-column: 3; }
+.facts{ margin: var(--sp-m) 0 0; border-top: 1px solid var(--line); }
+.fact{ display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-xs); padding: 13px 0; border-bottom: 1px solid var(--line); }
+.fact dt{ margin: 0; flex: none; }
+.fact dd{ margin: 0; text-align: right; font-size: 12.5px; line-height: 1.5; letter-spacing: .1em; text-transform: uppercase; color: var(--ink); }
 
-/* SECTIONS — a hairline inside the margins, the same space above and below */
-.sec{ margin-top: var(--sec); padding-top: var(--sec); border-top: 1px solid var(--line); }
-/* two columns: an image (or a heading) in one, label, title and text in the other */
-.split{ display: flex; align-items: flex-start; gap: var(--s3); }
-.split > *{ flex: none; width: calc(50% - var(--s3) / 2); min-width: 0; }
-.split.rev{ flex-direction: row-reverse; }
-.split .detail-head{ margin-bottom: var(--s3); }
-.split > .sec-head .detail-head{ margin-bottom: 0; }
-/* rows of images: different formats, one height, filling the width */
-.row{ display: flex; align-items: flex-start; gap: var(--s3); }
-.row > .pix{ flex: var(--ar) 1 0; }
-.split + .row, .row + .row, .row + .split, .split + .split{ margin-top: var(--s3); }
-.split + .row, .row + .split{ margin-top: calc(var(--s3) * 1.4); }
+/* SECTIONS — a hairline in the margins, the same space above and below */
+.sec{ margin-top: var(--sp-l); padding-top: var(--sp-l); border-top: 1px solid var(--line); }
+.sec > * + *{ margin-top: var(--sp-m); }
+/* text: heading in the first column, text across the other two (1-2) */
+.ts > .sec-head{ grid-column: 1; }
+.ts > .sec-head .detail-head{ margin-bottom: 0; }
+.ts > .desc{ grid-column: 2 / 4; }
+/* a picture across two columns, label, title and text in the third (2-1);
+   .rev turns it round (1-2) */
+.ch > .pix{ grid-column: 1 / 3; grid-row: 1; }
+.ch > .sec-side{ grid-column: 3; grid-row: 1; }
+.ch.rev > .pix{ grid-column: 2 / 4; }
+.ch.rev > .sec-side{ grid-column: 1; }
+/* rows of pictures on the grid: three of one shape (1-1-1), or one across
+   two columns beside one in the third (2-1 / 1-2), the same height */
+.r111 > .pix{ grid-column: auto; }
+.r21, .r12{ align-items: stretch; }
+.r21 > .pix.big{ grid-column: 1 / 3; } .r21 > .pix.small{ grid-column: 3; }
+.r12 > .pix.small{ grid-column: 1; grid-row: 1; } .r12 > .pix.big{ grid-column: 2 / 4; grid-row: 1; }
+.r21 > .pix.big .frame, .r12 > .pix.big .frame{ flex: 1 1 auto; aspect-ratio: auto; min-height: 0; }
 
 /* ==========================================================================
-   TEAM — as the Milojević + Wilde about page
+   TEAM — the text on the 1-2 grid, the two of them under it in columns 2
+   and 3
    ========================================================================== */
-.about-copy{ padding-top: var(--s3); }
-.about-copy p{ font-size: var(--fs-text); line-height: var(--lh-text); color: var(--ink); }
-.about-copy p + p{ margin-top: var(--s2); }
-.founders{
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--s3);
-  margin-top: var(--sec);
-  padding-top: var(--sec);
-  border-top: 1px solid var(--line);
-}
 .founder h3{
-  margin: 0 0 calc(var(--s1) + 4px);
-  font-size: 1.1rem;
+  margin: 0 0 12px;
+  font-size: clamp(1.05rem, 1.6vw, 1.2rem);
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: .02em;
   text-transform: uppercase;
   color: var(--ink);
 }
-.founder .role{ display: block; margin: 0 0 var(--s2); font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
-.founder p{ font-size: var(--fs-text); line-height: var(--lh-text); color: var(--ink); }
+.founder .role{ display: block; margin: 0 0 var(--sp-s); padding-top: 10px; border-top: 1px solid var(--line); }
+.founders > .sec-head{ grid-column: 1; }
+.founders > .sec-head .detail-head{ margin-bottom: 0; }
+.founders > .founder:nth-of-type(2){ grid-column: 2; }
+.founders > .founder:nth-of-type(3){ grid-column: 3; }
 /* links that say they are links: underlined, the line clears on hover */
 .ul-link{
   text-decoration: underline;
@@ -391,37 +364,31 @@ html.page-leaving::after{ opacity: 1; animation: curtain-in .24s cubic-bezier(.4
 .ul-link:hover{ text-decoration-color: transparent; }
 
 /* ==========================================================================
-   DONATE — as the Milojević + Wilde contact page
+   SUPPORT — the text, then the ways to reach the parish and the designers
    ========================================================================== */
-.page-head{ padding-top: var(--s3); padding-bottom: var(--sec); }
-.page-head .sub p{ font-size: var(--fs-text); line-height: var(--lh-text); color: var(--ink); }
-.page-head .sub p + p{ margin-top: var(--s2); }
-.contact-grid{ border-top: 1px solid var(--line); }
-.contact-details{ margin: 0; display: flex; flex-direction: column; }
-.contact-row{ padding: var(--s2) 0; border-bottom: 1px solid var(--line); }
-.contact-row dt{ margin-bottom: var(--s1); font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
-.contact-row dd{ margin: 0; font-size: var(--fs-text); line-height: var(--lh-text); color: var(--ink); }
+.contact-details{ grid-column: 2 / 4; margin: 0; border-top: 1px solid var(--line); }
+.contact-row{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap); align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.contact-row dt{ margin: 0; }
+.contact-row dd{ margin: 0; }
 
 /* ==========================================================================
-   FOOTER — no rule
+   FOOTER — off-white, the small grey capitals of the labels; the church
+   across the first two columns, the copyright in the third
    ========================================================================== */
 .site-footer{
   flex: none;
-  padding: calc(var(--s3) / 2) var(--pad);
+  padding: var(--sp-m) var(--pad);
   background: var(--paper);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--s1) 24px;
-  font-size: .72rem;
+  row-gap: 10px;
+  font-size: var(--label);
   font-weight: 400;
-  line-height: 1.3;
-  letter-spacing: .08em;
+  line-height: 1.6;
+  letter-spacing: .12em;
   text-transform: uppercase;
   color: var(--ink-soft);
 }
-.site-footer .f-right{ justify-items: end; }
-.page-main{ padding-bottom: var(--sec); }
+.site-footer .f-left{ grid-column: 1 / 3; }
+.site-footer .f-right{ grid-column: 3; }
 
 /* ==========================================================================
    TOUCH: tap an image to enlarge it, move around in it, tap to close
@@ -525,19 +492,15 @@ html.is-home, html.is-home body{ height: 100%; overflow: hidden; overscroll-beha
    RESPONSIVE
    ========================================================================== */
 @media (max-width: 760px){
-  .detail{ flex-direction: column; }
-  .detail > .pix, .detail > .slider{ width: 100%; }
-  .detail-side, .detail > .slider + .detail-side{ margin-bottom: 0; }
-  .facts{ display: block; }
-  .fact{ max-height: none; padding: var(--s2) 0; }
-  .split, .split.rev{ flex-direction: column; gap: var(--s3); }
-  .split > *{ width: 100%; }
-  .split > .sec-head + .desc{ margin-top: calc(var(--s2) - var(--s3)); }
-  .row{ flex-direction: column; gap: var(--s3); }
-  .row > .pix{ flex: none; width: 100%; }
-  .founders{ grid-template-columns: 1fr; row-gap: calc(var(--sec) * 1.4); }
-  .founder h3{ margin-bottom: var(--s2); }
-  .founder .role{ margin-bottom: var(--s3); }
+  /* phones and narrow windows: one column; pictures first, then the text */
+  .g3{ grid-template-columns: minmax(0, 1fr); }
+  .g3 > *{ grid-column: 1 !important; grid-row: auto !important; }
+  .lead > * + *, .ch > * + *, .ts > * + *{ margin-top: var(--sp-s); }
+  .r111 > * + *, .r21 > * + *, .r12 > * + *{ margin-top: var(--sp-s); }
+  .r21 > .pix.big .frame, .r12 > .pix.big .frame{ aspect-ratio: var(--ar, 1.5); flex: none; }
+  .founders > * + *{ margin-top: var(--sp-l); }
+  .contact-row{ grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
+  .site-footer .f-left, .site-footer .f-right{ grid-column: 1; }
 }
 @media (max-width: 640px){
   /* phones: INFORMATION, EXPLORE and the flag on the first row, the lettering below */
@@ -548,8 +511,6 @@ html.is-home, html.is-home body{ height: 100%; overflow: hidden; overscroll-beha
   .brand{ grid-row: 2; grid-column: 1 / -1; }
   .menu-btn, .explore-top{ font-size: .82rem; }
   .lead-title, .sec-title{ font-size: 1.04rem; letter-spacing: .015em; }
-  .site-footer{ flex-direction: column; }
-  .site-footer .f-right{ justify-items: start; }
   .hero-text{ top: auto; bottom: calc(var(--s3) * 1.5); transform: none; }
 }
 @media (max-width: 380px){ .menu-nav a{ font-size: .85rem; letter-spacing: .08em; } .hdr-l{ gap: 12px; } .menu-btn, .explore-top{ letter-spacing: .08em; } }
@@ -560,7 +521,7 @@ html.is-home, html.is-home body{ height: 100%; overflow: hidden; overscroll-beha
 }
 
 /* lead without facts (every page except Project Information) */
-.detail.no-facts .detail-side{ margin-bottom: 0; }
+
 
 /* ==========================================================================
    PROJECT SLIDER (from Milojević + Wilde), with the caption in its row
@@ -568,6 +529,7 @@ html.is-home, html.is-home body{ height: 100%; overflow: hidden; overscroll-beha
 :root{ --meta-h: 40px; }
 .slider{ min-width: 0; }
 .slider-frame{ background: rgba(28,27,24,.06); }
+.slider .slider-frame{ aspect-ratio: 3 / 2; }   /* the pictures' proportions, until slider.js pins the size */
 .slide-layer{ image-rendering: pixelated; image-rendering: crisp-edges; }
 .slider-stage{
   position: relative;
@@ -781,3 +743,4 @@ body.lightbox-open main, body.lightbox-open .site-footer{ opacity: 0; }
 :root{ --arrow-w: 34px; --bg-menu: var(--bg); }
 .slider-meta{ position: relative; }
 .slider-meta .cap{ position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; }
+.slider-counter{ font-size: var(--label) !important; letter-spacing: .12em !important; }

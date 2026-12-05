@@ -85,60 +85,25 @@
   //    one phones use: image (capped to the screen height on desktop), then
   //    category, title, description and facts underneath.
   // Phones and upright tablets always stack (same media query as the CSS).
-  var detail = root.closest('.detail');
+  var detail = root.closest('.lead');
   var side = detail ? detail.querySelector('.detail-side') : null;
   var mqStack = window.matchMedia ? window.matchMedia('(max-width: 900px) and (orientation: portrait)') : null;
 
-  function setSize (size) {
-    var px = size + 'px';
-    frame.style.width = px;
-    frame.style.height = px;
-    if (stage) stage.style.width = px;      // carries the arrow row
-    if (metaEl) metaEl.style.width = px;    // "1 / 4" ends under the image's right edge
-  }
-  // Tallest image that fits on screen: withFooter = the whole page (image
-  // row, bottom spacing and footer) fits, so nothing scrolls; otherwise just
-  // the image row fits below the header.
-  var footer = document.querySelector('.site-footer');
-  function headroom (withFooter) {
-    var meta = metaEl ? (parseFloat(getComputedStyle(metaEl).height) || 40) : 40;
-    var top = detail.getBoundingClientRect().top + (window.pageYOffset || 0);
-    var below = 16;
-    if (withFooter) {
-      below = (parseFloat(getComputedStyle(detail).paddingBottom) || 0) + (footer ? footer.offsetHeight : 0);
-    }
-    return window.innerHeight - top - meta - below;
+  // The slider spans two of the page's three columns and keeps the
+  // proportions of the pictures (data-ar on the slider, width : height);
+  // its size is pinned in whole pixels, so the pixel grid stays exact.
+  var AR = parseFloat(root.getAttribute('data-ar')) || 1.5;
+  function setSize (w) {
+    var h = Math.round(w / AR);
+    frame.style.width = w + 'px';
+    frame.style.height = h + 'px';
+    if (stage) stage.style.width = w + 'px';      // carries the arrow row
+    if (metaEl) metaEl.style.width = w + 'px';    // "1 / 6" ends under the image's right edge
   }
   function lockFrameSize () {
-    if (!detail) {
-      var w0 = Math.floor(root.getBoundingClientRect().width);
-      if (w0 > 0) setSize(w0);
-      return;
-    }
-    if (!(mqStack && mqStack.matches)) {
-      detail.classList.remove('is-stacked');
-      var cs = getComputedStyle(detail);
-      var gap = parseFloat(cs.columnGap) || 0;
-      var half = (detail.clientWidth - gap) / 2;
-      // first try: the whole page fits without scrolling; second try: a
-      // bigger image (only the image row fits), if the text needs the height
-      var tries = isTouch ? [half] : [Math.min(half, headroom(true)), Math.min(half, headroom(false))];
-      for (var t = 0; t < tries.length; t++) {
-        var size = Math.floor(Math.max(280, tries[t]));
-        if (t > 0 && size <= Math.floor(Math.max(280, tries[t - 1]))) continue;
-        root.style.width = size + 'px';
-        setSize(size);
-        if (!side || side.getBoundingClientRect().height <= size + 1) return;   // text fits beside it
-      }
-    }
-    detail.classList.add('is-stacked');
     root.style.width = '';
     var w = Math.floor(root.getBoundingClientRect().width);
-    var s2 = w;
-    if (!isTouch) s2 = Math.min(w, Math.max(320, Math.floor(headroom(false))));
-    if (!(s2 > 0)) return;
-    root.style.width = s2 < w ? s2 + 'px' : '';
-    setSize(s2);
+    if (w > 0) setSize(w);
   }
   lockFrameSize();
   window.addEventListener('resize', lockFrameSize);

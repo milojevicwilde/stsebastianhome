@@ -1,4 +1,4 @@
-// INFORMATION menu. Opening washes a soft blur down over the page and the
+// INFORMATION menu. Opening blurs and dims the whole page at once and the
 // items appear one after another (style.css); the button reads CLOSE while
 // open. Closes with the button, Escape, a click outside the items, or a link
 // to a place on the same page.
